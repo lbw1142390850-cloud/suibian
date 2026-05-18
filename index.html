@@ -1,0 +1,2484 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>随便 · 帮你拿主意</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.json">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="随便">
+<meta name="theme-color" content="#F9FBFC">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  --bg: #F9FBFC;
+  --white: #FFFFFF;
+  --primary: #8AB4F8;
+  --primary-light: #EEF4FF;
+  --primary-mid: #C5D9FD;
+  --text: #3D3D3D;
+  --gray: #888888;
+  --border: #EDF0F3;
+  --shadow: 0 2px 16px rgba(138,180,248,0.10), 0 1px 4px rgba(0,0,0,0.04);
+  --shadow-card: 0 4px 24px rgba(138,180,248,0.13), 0 1px 6px rgba(0,0,0,0.05);
+  --radius: 16px;
+  --radius-sm: 10px;
+  --radius-pill: 50px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--bg);
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', sans-serif;
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.app {
+  width: 100%;
+  max-width: 420px;
+  min-height: 100vh;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ── TopBar ── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 20px 20px 14px;
+  background: var(--bg);
+}
+.logo {
+  width: 36px; height: 36px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #8AB4F8, #a8c6fa);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; color: #fff; font-weight: 600; flex-shrink: 0;
+  box-shadow: 0 2px 10px rgba(138,180,248,0.35);
+}
+.appname { font-size: 18px; font-weight: 600; color: var(--text); letter-spacing: 0.02em; }
+.appsub  { font-size: 12px; color: var(--gray); margin-top: 1px; }
+
+/* ── Pages ── */
+.page { display: none; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 90px; }
+.page.active { display: flex; }
+
+/* ── Navbar ── */
+.navbar {
+  position: fixed;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 420px;
+  display: flex;
+  background: var(--white);
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-shadow: 0 -4px 20px rgba(138,180,248,0.08);
+  z-index: 100;
+}
+.navitem {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 4px 12px;
+  cursor: pointer; border: none; background: transparent;
+  font-family: inherit;
+  transition: transform 0.15s;
+}
+.navitem .ni { font-size: 20px; line-height: 1; transition: transform 0.2s; }
+.navitem .nl { font-size: 10px; color: var(--gray); letter-spacing: 0.02em; }
+.navitem.on .nl { color: var(--primary); font-weight: 600; }
+.navitem.on .ni { transform: scale(1.15); }
+.navitem:active { transform: scale(0.93); }
+
+/* ── Home Page ── */
+.home-greeting {
+  padding: 8px 22px 24px;
+}
+.home-greeting h1 {
+  font-size: 22px; font-weight: 700; color: var(--text);
+  line-height: 1.4; letter-spacing: -0.01em;
+}
+.home-greeting p {
+  font-size: 14px; color: var(--gray); margin-top: 4px;
+}
+
+.home-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  padding: 0 18px 20px;
+}
+.hcard {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px 16px;
+  box-shadow: var(--shadow-card);
+  cursor: pointer;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: transform 0.18s, box-shadow 0.18s;
+  border: 1px solid transparent;
+  min-height: 130px;
+}
+.hcard:active { transform: scale(0.96); }
+.hcard:hover  { box-shadow: 0 6px 30px rgba(138,180,248,0.2); border-color: var(--primary-mid); }
+.hcard-emoji { font-size: 32px; line-height: 1; }
+.hcard-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.hcard-sub   { font-size: 11px; color: var(--gray); line-height: 1.5; }
+
+/* accent colors per card */
+.hcard.eat   { background: linear-gradient(145deg, #fff 60%, #FFF5EE); }
+.hcard.play  { background: linear-gradient(145deg, #fff 60%, #F0F9F0); }
+.hcard.vs    { background: linear-gradient(145deg, #fff 60%, #EEF4FF); }
+.hcard.luck  { background: linear-gradient(145deg, #fff 60%, #FAF0FF); }
+.hcard.watch  { background: linear-gradient(145deg, #fff 60%, #FFF0FA); }
+.hcard.listen { background: linear-gradient(145deg, #fff 60%, #F0F8FF); }
+
+.home-tip {
+  margin: 0 18px 8px;
+  background: var(--primary-light);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: flex; align-items: flex-start; gap: 10px;
+}
+.home-tip-icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+.home-tip-text { font-size: 13px; color: #5a7fcb; line-height: 1.6; }
+
+/* ── Section Header ── */
+.sec-header {
+  padding: 16px 20px 8px;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.sec-title { font-size: 18px; font-weight: 700; color: var(--text); }
+.sec-sub   { font-size: 12px; color: var(--gray); }
+
+/* ── Filters ── */
+.filters {
+  display: flex; gap: 8px;
+  padding: 4px 18px 12px;
+  flex-wrap: wrap;
+}
+.ftag {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  border: 1.5px solid var(--border);
+  color: var(--gray);
+  cursor: pointer;
+  background: var(--white);
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.ftag:active { transform: scale(0.93); }
+.ftag.on {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+  box-shadow: 0 2px 10px rgba(138,180,248,0.35);
+}
+
+/* ── Main Card ── */
+.main-card {
+  margin: 0 18px 14px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+}
+.slot-outer {
+  height: 130px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #f5f9ff 0%, #eef4ff 100%);
+  position: relative;
+}
+.slot-outer::after {
+  content: '';
+  position: absolute; left: 0; right: 0; bottom: 0;
+  height: 30px;
+  background: linear-gradient(to bottom, transparent, rgba(238,244,255,0.6));
+  pointer-events: none;
+}
+.slot-inner { display: flex; flex-direction: column; transition: none; }
+.slot-item  {
+  height: 130px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 5px;
+}
+.s-emoji { font-size: 40px; line-height: 1; }
+.s-name  { font-size: 22px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
+.s-tag   { font-size: 11px; color: var(--primary); background: var(--primary-light); padding: 2px 10px; border-radius: 20px; }
+
+.desc-box {
+  padding: 14px 18px;
+  font-size: 13px; color: var(--gray); line-height: 1.75;
+  border-bottom: 1px solid var(--border);
+  min-height: 54px;
+}
+.verdict-row {
+  padding: 13px 18px;
+  display: flex; align-items: center; gap: 12px;
+}
+.verdict-txt {
+  font-size: 13px; font-weight: 500; color: var(--text); flex: 1; line-height: 1.55;
+}
+.spin-btn {
+  padding: 11px 20px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #8AB4F8, #a8c6fa);
+  color: #fff;
+  font-size: 14px; font-weight: 600;
+  border: none; cursor: pointer;
+  font-family: inherit; white-space: nowrap;
+  box-shadow: 0 3px 12px rgba(138,180,248,0.4);
+  transition: all 0.15s;
+}
+.spin-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.spin-btn:not(:disabled):active { transform: scale(0.94); }
+
+.plead-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-pill);
+  background: var(--white);
+  color: var(--primary);
+  font-size: 14px; font-weight: 600;
+  border: 1.5px solid var(--primary-mid);
+  cursor: pointer; font-family: inherit;
+  box-shadow: var(--shadow);
+  transition: all 0.15s;
+}
+.plead-btn:active { background: var(--primary-light); transform: scale(0.96); }
+
+/* ── Quick Buttons ── */
+.qbtns {
+  display: flex; gap: 8px;
+  padding: 0 18px 20px;
+  flex-wrap: wrap;
+}
+.qbtn {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--white);
+  color: var(--gray);
+  cursor: pointer;
+  font-family: inherit; text-align: center;
+  min-width: 68px;
+  box-shadow: var(--shadow);
+  transition: all 0.15s;
+}
+.qbtn:active {
+  background: var(--primary-light);
+  color: var(--primary);
+  border-color: var(--primary-mid);
+  transform: scale(0.95);
+}
+
+/* ── 二选一 ── */
+.dw { padding: 4px 18px 20px; }
+.dlabel { font-size: 13px; color: var(--gray); margin-bottom: 12px; }
+.vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.vs-card {
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+  transition: border-color 0.08s, background 0.08s, box-shadow 0.08s, transform 0.08s;
+}
+.vs-card.flash-active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+  box-shadow: 0 0 0 3px rgba(138,180,248,0.45), var(--shadow);
+  transform: scale(1.045);
+}
+.vs-card.flash-winner {
+  border-color: #6fa3f7;
+  background: linear-gradient(135deg, #e6f0ff, #d8eaff);
+  box-shadow: 0 0 0 4px rgba(138,180,248,0.55), 0 8px 32px rgba(138,180,248,0.28);
+  transform: scale(1.06);
+  animation: winner-pulse 0.65s ease;
+}
+@keyframes winner-pulse {
+  0%   { transform: scale(1.045); box-shadow: 0 0 0 3px rgba(138,180,248,0.45); }
+  50%  { transform: scale(1.08);  box-shadow: 0 0 0 7px rgba(138,180,248,0.6), 0 10px 36px rgba(138,180,248,0.35); }
+  100% { transform: scale(1.06);  box-shadow: 0 0 0 4px rgba(138,180,248,0.55), 0 8px 32px rgba(138,180,248,0.28); }
+}
+.vs-lbl { font-size: 11px; color: var(--primary); font-weight: 600; margin-bottom: 8px; letter-spacing: 0.04em; }
+.vs-card textarea {
+  width: 100%; border: none; background: transparent;
+  font-size: 13px; color: var(--text);
+  font-family: inherit; resize: none; height: 60px; outline: none; line-height: 1.6;
+}
+.vs-card textarea::placeholder { color: #bbb; }
+.vs-btn {
+  width: 100%; padding: 14px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #8AB4F8, #a8c6fa);
+  color: #fff; font-size: 15px; font-weight: 600;
+  border: none; cursor: pointer; font-family: inherit;
+  margin-bottom: 12px;
+  box-shadow: 0 4px 16px rgba(138,180,248,0.35);
+  transition: all 0.15s;
+}
+.vs-btn:active { transform: scale(0.97); }
+.res-card {
+  border: 1.5px solid var(--primary-mid);
+  border-radius: var(--radius);
+  padding: 18px;
+  background: linear-gradient(135deg, #f0f6ff, #eef4ff);
+  display: none;
+  box-shadow: var(--shadow);
+}
+.res-card.show { display: block; animation: fadeUp 0.3s ease; }
+.res-win { font-size: 18px; font-weight: 700; color: var(--text); margin-bottom: 8px; }
+.res-why { font-size: 13px; color: var(--gray); line-height: 1.75; }
+
+.preset-section { margin-top: 20px; }
+.preset-label { font-size: 13px; color: var(--gray); margin-bottom: 10px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset {
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  border: 1.5px solid var(--border);
+  color: var(--gray);
+  cursor: pointer;
+  background: var(--white);
+  font-family: inherit;
+  box-shadow: var(--shadow);
+  transition: all 0.15s;
+}
+.preset:active { background: var(--primary-light); color: var(--primary); border-color: var(--primary-mid); transform: scale(0.94); }
+
+/* ── 运势 ── */
+.lw { padding: 4px 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+
+/* 摇一摇水晶球 */
+.luck-orb-wrap {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 0 18px;
+  gap: 12px;
+}
+.luck-orb-wrap.shaking { display: flex; }
+.luck-orb {
+  font-size: 72px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 18px rgba(138,180,248,0.5));
+  transform-origin: center bottom;
+}
+.luck-orb.go { animation: orb-shake 2.4s cubic-bezier(0.25,0.46,0.45,0.94) forwards; }
+@keyframes orb-shake {
+  0%   { transform: translateX(0)     rotate(0deg)   scale(1);    }
+  3%   { transform: translateX(-22px) rotate(-18deg) scale(1.05); }
+  6%   { transform: translateX(22px)  rotate(18deg)  scale(1.05); }
+  9%   { transform: translateX(-20px) rotate(-15deg) scale(1.05); }
+  12%  { transform: translateX(20px)  rotate(15deg)  scale(1.05); }
+  15%  { transform: translateX(-17px) rotate(-12deg) scale(1.04); }
+  18%  { transform: translateX(17px)  rotate(12deg)  scale(1.04); }
+  22%  { transform: translateX(-13px) rotate(-9deg)  scale(1.03); }
+  26%  { transform: translateX(13px)  rotate(9deg)   scale(1.03); }
+  31%  { transform: translateX(-9px)  rotate(-6deg)  scale(1.02); }
+  36%  { transform: translateX(9px)   rotate(6deg)   scale(1.02); }
+  42%  { transform: translateX(-6px)  rotate(-4deg)  scale(1.01); }
+  48%  { transform: translateX(6px)   rotate(4deg)   scale(1.01); }
+  55%  { transform: translateX(-3px)  rotate(-2deg)  scale(1);    }
+  62%  { transform: translateX(3px)   rotate(2deg)   scale(1);    }
+  69%  { transform: translateX(-1px)  rotate(-1deg)  scale(1);    }
+  76%  { transform: translateX(1px)   rotate(0deg)   scale(1);    }
+  83%  { transform: translateX(0)     rotate(0deg)   scale(1);    }
+  90%  { transform: translateX(0)     rotate(0deg)   scale(1.18) translateY(-6px); filter: drop-shadow(0 8px 28px rgba(138,180,248,0.75)); }
+  100% { transform: translateX(0)     rotate(0deg)   scale(1)    translateY(0);    filter: drop-shadow(0 4px 18px rgba(138,180,248,0.5)); }
+}
+.luck-orb-hint {
+  font-size: 13px;
+  color: var(--primary);
+  letter-spacing: 0.05em;
+  opacity: 0;
+  animation: hint-fade 2.4s forwards;
+}
+@keyframes hint-fade {
+  0%,60%  { opacity: 0; }
+  80%     { opacity: 1; }
+  100%    { opacity: 0.6; }
+}
+
+.luck-btn {
+  width: 100%; padding: 16px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, #8AB4F8, #a8c6fa);
+  color: #fff; font-size: 16px; font-weight: 600;
+  border: none; cursor: pointer; font-family: inherit;
+  box-shadow: 0 4px 18px rgba(138,180,248,0.38);
+  transition: all 0.15s;
+  letter-spacing: 0.03em;
+}
+.luck-btn:active { transform: scale(0.97); }
+.lcard {
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: var(--shadow-card);
+  display: none;
+}
+.lcard.show { display: block; animation: fadeUp 0.35s ease; }
+.ltop {
+  padding: 26px 20px 20px; text-align: center;
+  background: linear-gradient(160deg, #eef4ff 0%, #f5f0ff 100%);
+}
+.le { font-size: 48px; line-height: 1; margin-bottom: 10px; animation: wobble 0.5s ease; }
+.lscore { font-size: 32px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; }
+.llabel {
+  font-size: 13px; color: var(--primary);
+  background: var(--white); border-radius: 20px;
+  padding: 3px 14px; display: inline-block; margin-top: 8px;
+  font-weight: 500;
+}
+.litems { padding: 6px 18px 4px; }
+.litem {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 13px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.litem:last-child { border-bottom: none; }
+.lik { color: var(--gray); }
+.liv { color: var(--text); font-weight: 600; }
+.ltip {
+  padding: 14px 18px 18px;
+  font-size: 12px; color: var(--gray); line-height: 1.7;
+  border-top: 1px solid var(--border);
+  background: #fafcff;
+}
+
+/* ── Settings Button ── */
+.settings-btn {
+  margin-left: auto;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: var(--shadow);
+  transition: all 0.18s;
+  flex-shrink: 0;
+}
+.settings-btn:active { transform: scale(0.9); }
+
+/* ── Language Drawer ── */
+.lang-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.32);
+  z-index: 200;
+  display: none;
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+}
+.lang-overlay.open { display: block; animation: fadeIn 0.2s ease; }
+.lang-drawer {
+  position: fixed;
+  bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 100%; max-width: 420px;
+  background: var(--white);
+  border-radius: 24px 24px 0 0;
+  padding: 0 0 env(safe-area-inset-bottom, 16px);
+  z-index: 201;
+  box-shadow: 0 -8px 40px rgba(0,0,0,0.12);
+  transform: translateX(-50%) translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.32,0.72,0,1);
+}
+.lang-overlay.open .lang-drawer {
+  transform: translateX(-50%) translateY(0);
+}
+.lang-drawer-handle {
+  width: 36px; height: 4px;
+  background: var(--border);
+  border-radius: 4px;
+  margin: 12px auto 0;
+}
+.lang-drawer-title {
+  font-size: 15px; font-weight: 700; color: var(--text);
+  text-align: center; padding: 14px 20px 16px;
+}
+.lang-list {
+  display: flex; flex-direction: column;
+  padding: 0 16px 20px; gap: 10px;
+}
+.lang-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  border: 2px solid var(--border);
+  background: var(--white);
+  cursor: pointer;
+  transition: all 0.16s;
+  font-family: inherit;
+}
+.lang-item:active { transform: scale(0.97); }
+.lang-item.active {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+.lang-flag { font-size: 26px; line-height: 1; }
+.lang-info { flex: 1; }
+.lang-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.lang-native { font-size: 12px; color: var(--gray); margin-top: 1px; }
+.lang-check { font-size: 18px; color: var(--primary); opacity: 0; transition: opacity 0.15s; }
+.lang-item.active .lang-check { opacity: 1; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes wobble {
+  0%   { transform: scale(0.7) rotate(-8deg); }
+  60%  { transform: scale(1.15) rotate(4deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.page.active { animation: fadeUp 0.25s ease; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="logo" id="logoChar">随</div>
+    <div>
+      <div class="appname" data-i18n="appName">随便</div>
+      <div class="appsub" data-i18n="appSub">帮你拿主意 ✨</div>
+    </div>
+    <button class="settings-btn" onclick="openLangDrawer()" title="Language">🌐</button>
+  </div>
+
+  <!-- Language Drawer -->
+  <div class="lang-overlay" id="langOverlay" onclick="closeLangDrawer(event)">
+    <div class="lang-drawer">
+      <div class="lang-drawer-handle"></div>
+      <div class="lang-drawer-title" data-i18n="langTitle">选择语言 · Language</div>
+      <div class="lang-list">
+        <button class="lang-item active" data-lang="zh" onclick="setLang('zh')">
+          <span class="lang-flag">🇨🇳</span>
+          <div class="lang-info">
+            <div class="lang-name">中文</div>
+            <div class="lang-native">简体中文</div>
+          </div>
+          <span class="lang-check">✓</span>
+        </button>
+        <button class="lang-item" data-lang="en" onclick="setLang('en')">
+          <span class="lang-flag">🇺🇸</span>
+          <div class="lang-info">
+            <div class="lang-name">English</div>
+            <div class="lang-native">English (US)</div>
+          </div>
+          <span class="lang-check">✓</span>
+        </button>
+        <button class="lang-item" data-lang="ja" onclick="setLang('ja')">
+          <span class="lang-flag">🇯🇵</span>
+          <div class="lang-info">
+            <div class="lang-name">日本語</div>
+            <div class="lang-native">Japanese</div>
+          </div>
+          <span class="lang-check">✓</span>
+        </button>
+        <button class="lang-item" data-lang="ko" onclick="setLang('ko')">
+          <span class="lang-flag">🇰🇷</span>
+          <div class="lang-info">
+            <div class="lang-name">한국어</div>
+            <div class="lang-native">Korean</div>
+          </div>
+          <span class="lang-check">✓</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首页 -->
+  <div class="page active" id="page-home">
+    <div class="home-greeting">
+      <h1 data-i18n="homeH1">今天，想干嘛？</h1>
+      <p data-i18n="homeSub">别纠结了，让随便帮你决定吧 🌿</p>
+    </div>
+
+    <div class="home-cards">
+      <div class="hcard eat" onclick="switchToPage('eat')">
+        <div class="hcard-emoji">🍜</div>
+        <div class="hcard-title" data-i18n="eatTitle">吃什么</div>
+        <div class="hcard-sub" data-i18n="eatCardSub">帮你选今天的一餐</div>
+      </div>
+      <div class="hcard play" onclick="switchToPage('play')">
+        <div class="hcard-emoji">🎡</div>
+        <div class="hcard-title" data-i18n="playTitle">去哪玩</div>
+        <div class="hcard-sub" data-i18n="playCardSub">随机一个玩法给你</div>
+      </div>
+      <div class="hcard watch" onclick="switchToPage('watch')">
+        <div class="hcard-emoji">🎬</div>
+        <div class="hcard-title" data-i18n="watchTitle">看什么</div>
+        <div class="hcard-sub" data-i18n="watchCardSub">电影、剧、动漫帮你选</div>
+      </div>
+      <div class="hcard listen" onclick="switchToPage('listen')">
+        <div class="hcard-emoji">🎵</div>
+        <div class="hcard-title" data-i18n="listenTitle">听什么</div>
+        <div class="hcard-sub" data-i18n="listenCardSub">歌单帮你选，戴上就听</div>
+      </div>
+      <div class="hcard vs" onclick="switchToPage('vs')">
+        <div class="hcard-emoji">⚡</div>
+        <div class="hcard-title" data-i18n="vsTitle">二选一</div>
+        <div class="hcard-sub" data-i18n="vsCardSub">纠结？我来替你拍板</div>
+      </div>
+      <div class="hcard luck" onclick="switchToPage('luck')">
+        <div class="hcard-emoji">🔮</div>
+        <div class="hcard-title" data-i18n="luckTitle">今日运势</div>
+        <div class="hcard-sub" data-i18n="luckCardSub">摇一摇看看今天</div>
+      </div>
+    </div>
+
+    <div class="home-tip">
+      <div class="home-tip-icon">💡</div>
+      <div class="home-tip-text" data-i18n="homeTip">人生很多事不用想太多，随机就好。点一下，<strong>命运自有安排。</strong></div>
+    </div>
+  </div>
+
+  <!-- 吃什么 -->
+  <div class="page" id="page-eat">
+    <div class="sec-header">
+      <span class="sec-title" data-i18n="eatPageTitle">🍜 吃什么</span>
+      <span class="sec-sub" data-i18n="eatPageSub">今天就这么吃</span>
+    </div>
+    <div class="filters" id="eatFilters">
+      <span class="ftag on" data-cat="all"    onclick="setFilter('eat',this)" data-i18n="filterAll">全部</span>
+      <span class="ftag" data-cat="中餐"       onclick="setFilter('eat',this)" data-i18n="catChinese">中餐</span>
+      <span class="ftag" data-cat="日韩"       onclick="setFilter('eat',this)" data-i18n="catJKorean">日韩</span>
+      <span class="ftag" data-cat="烧烤"       onclick="setFilter('eat',this)" data-i18n="catBBQ">烧烤</span>
+      <span class="ftag" data-cat="面食"       onclick="setFilter('eat',this)" data-i18n="catNoodle">面食</span>
+      <span class="ftag" data-cat="小吃"       onclick="setFilter('eat',this)" data-i18n="catSnack">小吃</span>
+      <span class="ftag" data-cat="清淡"       onclick="setFilter('eat',this)" data-i18n="catLight">清淡</span>
+      <span class="ftag" data-cat="西餐"       onclick="setFilter('eat',this)" data-i18n="catWestern">西餐</span>
+      <span class="ftag" data-cat="甜食"       onclick="setFilter('eat',this)" data-i18n="catSweet">甜食</span>
+    </div>
+    <div class="main-card">
+      <div class="slot-outer">
+        <div class="slot-inner" id="eatSlot">
+          <div class="slot-item">
+            <div class="s-emoji">🎲</div>
+            <div class="s-name" data-i18n="slotInit">点下面按钮</div>
+            <div class="s-tag" data-i18n="eatSlotTag">命运帮你决定</div>
+          </div>
+        </div>
+      </div>
+      <div class="desc-box" id="eatDesc" data-i18n="eatDescInit">今天吃什么，别纠结了——点「帮我选」，我来拍板。</div>
+      <div class="verdict-row">
+        <div class="verdict-txt" id="eatVerdict" data-i18n="eatVerdictInit">别想了，吃就对了。</div>
+        <button class="spin-btn" id="eatBtn" onclick="spinEat()" data-i18n="spinBtn">帮我选 🎲</button>
+      </div>
+    </div>
+    <div class="qbtns">
+      <button class="qbtn" onclick="spinEatBy('烧烤')" data-i18n="qEatSpicy">🌶️ 来点辣的</button>
+      <button class="qbtn" onclick="spinEatBy('清淡')" data-i18n="qEatLight">🥗 清淡一点</button>
+      <button class="qbtn" onclick="spinEatBy('甜食')" data-i18n="qEatSweet">🍰 想吃甜的</button>
+      <button class="qbtn" onclick="spinEat()" data-i18n="qRespin">🔄 换一个</button>
+    </div>
+    <div style="padding: 0 18px 20px; display:none;" id="eatPleadWrap">
+      <button class="plead-btn" onclick="resetNope('eat')" data-i18n="pleadBtn">🥺 求求你再让我选一次</button>
+    </div>
+  </div>
+
+  <!-- 去哪玩 -->
+  <div class="page" id="page-play">
+    <div class="sec-header">
+      <span class="sec-title" data-i18n="playPageTitle">🎡 去哪玩</span>
+      <span class="sec-sub" data-i18n="playPageSub">周末不无聊</span>
+    </div>
+    <div class="filters" id="playFilters">
+      <span class="ftag on" data-cat="all"    onclick="setFilter('play',this)" data-i18n="filterAll">全部</span>
+      <span class="ftag" data-cat="户外"       onclick="setFilter('play',this)" data-i18n="catOutdoor">户外</span>
+      <span class="ftag" data-cat="室内"       onclick="setFilter('play',this)" data-i18n="catIndoor">室内</span>
+      <span class="ftag" data-cat="文艺"       onclick="setFilter('play',this)" data-i18n="catArts">文艺</span>
+      <span class="ftag" data-cat="运动"       onclick="setFilter('play',this)" data-i18n="catSport">运动</span>
+      <span class="ftag" data-cat="社交"       onclick="setFilter('play',this)" data-i18n="catSocial">社交</span>
+      <span class="ftag" data-cat="一个人"     onclick="setFilter('play',this)" data-i18n="catSolo">一个人</span>
+      <span class="ftag" data-cat="亲子"       onclick="setFilter('play',this)" data-i18n="catFamily">亲子</span>
+    </div>
+    <div class="main-card">
+      <div class="slot-outer">
+        <div class="slot-inner" id="playSlot">
+          <div class="slot-item">
+            <div class="s-emoji">🎲</div>
+            <div class="s-name" data-i18n="slotInit">点下面按钮</div>
+            <div class="s-tag" data-i18n="playSlotTag">帮你安排周末</div>
+          </div>
+        </div>
+      </div>
+      <div class="desc-box" id="playDesc" data-i18n="playDescInit">不知道去哪玩？让我来给你随机一个，保证不无聊。</div>
+      <div class="verdict-row">
+        <div class="verdict-txt" id="playVerdict" data-i18n="playVerdictInit">出去就对了，别在家耗着。</div>
+        <button class="spin-btn" id="playBtn" onclick="spinPlay()" data-i18n="spinBtn">帮我选 🎲</button>
+      </div>
+    </div>
+    <div class="qbtns">
+      <button class="qbtn" onclick="spinPlayBy('户外')" data-i18n="qPlayOut">🌳 想出门</button>
+      <button class="qbtn" onclick="spinPlayBy('室内')" data-i18n="qPlayIn">🏠 不晒太阳</button>
+      <button class="qbtn" onclick="spinPlayBy('一个人')" data-i18n="qPlaySolo">🙋 就我自己</button>
+      <button class="qbtn" onclick="spinPlay()" data-i18n="qRespin">🔄 换一个</button>
+    </div>
+    <div style="padding: 0 18px 20px; display:none;" id="playPleadWrap">
+      <button class="plead-btn" onclick="resetNope('play')" data-i18n="pleadBtn">🥺 求求你再让我选一次</button>
+    </div>
+  </div>
+
+  <!-- 二选一 -->
+  <div class="page" id="page-vs">
+    <div class="sec-header">
+      <span class="sec-title" data-i18n="vsPageTitle">⚡ 二选一</span>
+      <span class="sec-sub" data-i18n="vsPageSub">纠结就让我来</span>
+    </div>
+    <div class="dw">
+      <div class="dlabel" data-i18n="vsLabel">输入你的两个选择，我来帮你定</div>
+      <div class="vs-grid">
+        <div class="vs-card">
+          <div class="vs-lbl" data-i18n="optALabel">选项 A</div>
+          <textarea id="optA" data-i18n-placeholder="optAPlaceholder" placeholder="比如：留在现在这份工作"></textarea>
+        </div>
+        <div class="vs-card">
+          <div class="vs-lbl" data-i18n="optBLabel">选项 B</div>
+          <textarea id="optB" data-i18n-placeholder="optBPlaceholder" placeholder="比如：跳槽去新公司"></textarea>
+        </div>
+      </div>
+      <button class="vs-btn" onclick="decide()" data-i18n="vsBtn">帮我决定 🎯</button>
+      <div class="res-card" id="resCard">
+        <div class="res-win" id="resWin"></div>
+        <div class="res-why" id="resWhy"></div>
+      </div>
+      <div class="preset-section">
+        <div class="preset-label" data-i18n="presetLabel">经典纠结场景</div>
+        <div class="preset-row">
+          <span class="preset" onclick="fillPresetByIndex(0)" data-i18n="preset1">留城 vs 回家</span>
+          <span class="preset" onclick="fillPresetByIndex(1)" data-i18n="preset2">道歉 vs 等待</span>
+          <span class="preset" onclick="fillPresetByIndex(2)" data-i18n="preset3">考研 vs 工作</span>
+          <span class="preset" onclick="fillPresetByIndex(3)" data-i18n="preset4">告白 vs 暗恋</span>
+          <span class="preset" onclick="fillPresetByIndex(4)" data-i18n="preset5">换手机 vs 凑合</span>
+          <span class="preset" onclick="fillPresetByIndex(5)" data-i18n="preset6">出门 vs 宅家</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 今日运势 -->
+  <div class="page" id="page-luck">
+    <div class="sec-header">
+      <span class="sec-title" data-i18n="luckPageTitle">🔮 今日运势</span>
+      <span class="sec-sub" data-i18n="luckPageSub">轻松看看就好</span>
+    </div>
+    <div class="lw">
+      <button class="luck-btn" id="luckBtn" onclick="drawLuck()" data-i18n="luckBtn">🔮 摇一摇今日运势</button>
+      <div class="luck-orb-wrap" id="luckOrbWrap">
+        <div class="luck-orb" id="luckOrb">🔮</div>
+        <div class="luck-orb-hint" id="luckOrbHint">正在感应中…</div>
+      </div>
+      <div class="lcard" id="lcard">
+        <div class="ltop">
+          <div class="le" id="le">🌟</div>
+          <div class="lscore" id="lscore">88分</div>
+          <div class="llabel" id="llabel">今天运气不错</div>
+        </div>
+        <div class="litems">
+          <div class="litem"><span class="lik" data-i18n="luckColor">🎨 幸运颜色</span><span class="liv" id="lcolor">-</span></div>
+          <div class="litem"><span class="lik" data-i18n="luckNum">🔢 幸运数字</span><span class="liv" id="lnum">-</span></div>
+          <div class="litem"><span class="lik" data-i18n="luckDo">✅ 今日宜</span><span class="liv" id="ldo">-</span></div>
+          <div class="litem"><span class="lik" data-i18n="luckDont">🚫 今日忌</span><span class="liv" id="ldont">-</span></div>
+        </div>
+        <div class="ltip" id="ltip"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 看什么 -->
+  <div class="page" id="page-watch">
+    <div class="sec-header">
+      <span class="sec-title" data-i18n="watchPageTitle">🎬 看什么</span>
+      <span class="sec-sub" data-i18n="watchPageSub">今晚就这么定了</span>
+    </div>
+    <div class="filters" id="watchFilters">
+      <span class="ftag on" data-cat="all"      onclick="setWatchFilter(this)" data-i18n="filterAll">全部</span>
+      <span class="ftag"    data-cat="电影"      onclick="setWatchFilter(this)" data-i18n="watchCatMovie">电影</span>
+      <span class="ftag"    data-cat="电视剧"    onclick="setWatchFilter(this)" data-i18n="watchCatTV">电视剧</span>
+      <span class="ftag"    data-cat="动漫"      onclick="setWatchFilter(this)" data-i18n="watchCatAnime">动漫</span>
+      <span class="ftag"    data-cat="综艺"      onclick="setWatchFilter(this)" data-i18n="watchCatVariety">综艺</span>
+    </div>
+    <div class="main-card">
+      <div class="slot-outer">
+        <div class="slot-inner" id="watchSlot">
+          <div class="slot-item">
+            <div class="s-emoji">🎲</div>
+            <div class="s-name" data-i18n="slotInit">点下面按钮</div>
+            <div class="s-tag" data-i18n="watchSlotTag">帮你选今晚看什么</div>
+          </div>
+        </div>
+      </div>
+      <div class="desc-box" id="watchDesc" data-i18n="watchDescInit">不知道看什么？点「帮我选」，今晚就这么定了。</div>
+      <div class="verdict-row">
+        <div class="verdict-txt" id="watchVerdict" data-i18n="watchVerdictInit">别刷了，选一个看就对了。</div>
+        <button class="spin-btn" id="watchBtn" onclick="spinWatch()" data-i18n="spinBtn">帮我选 🎲</button>
+      </div>
+    </div>
+    <div class="qbtns">
+      <button class="qbtn" onclick="spinWatchBy('电影')" data-i18n="qWatchMovie">🎬 来部电影</button>
+      <button class="qbtn" onclick="spinWatchBy('电视剧')" data-i18n="qWatchTV">📺 好剧追起来</button>
+      <button class="qbtn" onclick="spinWatchBy('动漫')" data-i18n="qWatchAnime">🎌 看部动漫</button>
+      <button class="qbtn" onclick="spinWatch()" data-i18n="qRespin">🔄 换一个</button>
+    </div>
+    <div style="padding: 0 18px 20px; display:none;" id="watchPleadWrap">
+      <button class="plead-btn" onclick="resetNope('watch')" data-i18n="pleadBtn">🥺 求求你再让我选一次</button>
+    </div>
+  </div>
+
+  <!-- 听什么 -->
+  <div class="page" id="page-listen">
+    <div class="sec-header">
+      <span class="sec-title" data-i18n="listenPageTitle">🎵 听什么</span>
+      <span class="sec-sub" data-i18n="listenPageSub">今天就听这个</span>
+    </div>
+    <div class="filters" id="listenFilters">
+      <span class="ftag on" data-cat="all"    onclick="setListenFilter(this)" data-i18n="filterAll">全部</span>
+      <span class="ftag"    data-cat="流行"   onclick="setListenFilter(this)" data-i18n="listenCatPop">流行</span>
+      <span class="ftag"    data-cat="治愈"   onclick="setListenFilter(this)" data-i18n="listenCatHealing">治愈</span>
+      <span class="ftag"    data-cat="英文"   onclick="setListenFilter(this)" data-i18n="listenCatEnglish">英文</span>
+      <span class="ftag"    data-cat="轻音乐" onclick="setListenFilter(this)" data-i18n="listenCatLight">轻音乐</span>
+      <span class="ftag"    data-cat="摇滚"   onclick="setListenFilter(this)" data-i18n="listenCatRock">摇滚</span>
+    </div>
+    <div class="main-card">
+      <div class="slot-outer">
+        <div class="slot-inner" id="listenSlot">
+          <div class="slot-item">
+            <div class="s-emoji">🎲</div>
+            <div class="s-name" data-i18n="slotInit">点下面按钮</div>
+            <div class="s-tag" data-i18n="listenSlotTag">帮你选今天的歌单</div>
+          </div>
+        </div>
+      </div>
+      <div class="desc-box" id="listenDesc" data-i18n="listenDescInit">不知道听什么？点「帮我选」，今天就听这个。</div>
+      <div class="verdict-row">
+        <div class="verdict-txt" id="listenVerdict" data-i18n="listenVerdictInit">别纠结，戴上耳机开听就对了。</div>
+        <button class="spin-btn" id="listenBtn" onclick="spinListen()" data-i18n="spinBtn">帮我选 🎲</button>
+      </div>
+    </div>
+    <div class="qbtns">
+      <button class="qbtn" onclick="spinListenBy('流行')" data-i18n="qListenPop">🌟 来首流行</button>
+      <button class="qbtn" onclick="spinListenBy('治愈')" data-i18n="qListenHealing">🌿 治愈一下</button>
+      <button class="qbtn" onclick="spinListenBy('轻音乐')" data-i18n="qListenLight">🎹 轻音乐</button>
+      <button class="qbtn" onclick="spinListen()" data-i18n="qRespin">🔄 换一个</button>
+    </div>
+    <div style="padding: 0 18px 20px; display:none;" id="listenPleadWrap">
+      <button class="plead-btn" onclick="resetNope('listen')" data-i18n="pleadBtn">🥺 求求你再让我选一次</button>
+    </div>
+  </div>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <button class="navitem on" id="nav-home" onclick="switchPage('home',this)">
+      <span class="ni">🏠</span><span class="nl" data-i18n="navHome">首页</span>
+    </button>
+    <button class="navitem" id="nav-eat" onclick="switchPage('eat',this)">
+      <span class="ni">🍜</span><span class="nl" data-i18n="navEat">吃什么</span>
+    </button>
+    <button class="navitem" id="nav-play" onclick="switchPage('play',this)">
+      <span class="ni">🎡</span><span class="nl" data-i18n="navPlay">去哪玩</span>
+    </button>
+    <button class="navitem" id="nav-vs" onclick="switchPage('vs',this)">
+      <span class="ni">⚡</span><span class="nl" data-i18n="navVs">二选一</span>
+    </button>
+    <button class="navitem" id="nav-watch" onclick="switchPage('watch',this)">
+      <span class="ni">🎬</span><span class="nl" data-i18n="navWatch">看什么</span>
+    </button>
+    <button class="navitem" id="nav-listen" onclick="switchPage('listen',this)">
+      <span class="ni">🎵</span><span class="nl" data-i18n="navListen">听什么</span>
+    </button>
+    <button class="navitem" id="nav-luck" onclick="switchPage('luck',this)">
+      <span class="ni">🔮</span><span class="nl" data-i18n="navLuck">运势</span>
+    </button>
+
+  </div>
+</div>
+
+<script>
+// ---- Page Routing ----
+function resetPage(id) {
+  const t = i18n[currentLang];
+  if (id === 'eat') {
+    eatIdx = -1; eatSpinning = false; eatFilter = 'all'; eatSpinCount = 0;
+    document.querySelectorAll('#eatFilters .ftag').forEach(f => f.classList.toggle('on', f.dataset.cat === 'all'));
+    const slot = document.getElementById('eatSlot');
+    slot.style.transition = 'none';
+    slot.style.transform = 'translateY(0)';
+    slot.innerHTML = `<div class="slot-item"><div class="s-emoji">🎲</div><div class="s-name">${t.slotInit}</div><div class="s-tag">${t.eatSlotTag}</div></div>`;
+    document.getElementById('eatDesc').innerHTML = t.eatDescInit;
+    document.getElementById('eatVerdict').innerHTML = t.eatVerdictInit;
+    document.getElementById('eatBtn').disabled = false;
+  } else if (id === 'play') {
+    playIdx = -1; playSpinning = false; playFilter = 'all'; playSpinCount = 0;
+    document.querySelectorAll('#playFilters .ftag').forEach(f => f.classList.toggle('on', f.dataset.cat === 'all'));
+    const slot = document.getElementById('playSlot');
+    slot.style.transition = 'none';
+    slot.style.transform = 'translateY(0)';
+    slot.innerHTML = `<div class="slot-item"><div class="s-emoji">🎲</div><div class="s-name">${t.slotInit}</div><div class="s-tag">${t.playSlotTag}</div></div>`;
+    document.getElementById('playDesc').innerHTML = t.playDescInit;
+    document.getElementById('playVerdict').innerHTML = t.playVerdictInit;
+    document.getElementById('playBtn').disabled = false;
+  } else if (id === 'watch') {
+    watchIdx = -1; watchSpinning = false; watchFilter = 'all'; watchSpinCount = 0;
+    document.querySelectorAll('#watchFilters .ftag').forEach(f => f.classList.toggle('on', f.dataset.cat === 'all'));
+    const slot = document.getElementById('watchSlot');
+    slot.style.transition = 'none';
+    slot.style.transform = 'translateY(0)';
+    slot.innerHTML = `<div class="slot-item"><div class="s-emoji">🎲</div><div class="s-name">${t.slotInit}</div><div class="s-tag">${t.watchSlotTag}</div></div>`;
+    document.getElementById('watchDesc').innerHTML = t.watchDescInit;
+    document.getElementById('watchVerdict').innerHTML = t.watchVerdictInit;
+    document.getElementById('watchBtn').disabled = false;
+  } else if (id === 'listen') {
+    listenIdx = -1; listenSpinning = false; listenFilter = 'all'; listenSpinCount = 0;
+    document.querySelectorAll('#listenFilters .ftag').forEach(f => f.classList.toggle('on', f.dataset.cat === 'all'));
+    const slot = document.getElementById('listenSlot');
+    slot.style.transition = 'none';
+    slot.style.transform = 'translateY(0)';
+    slot.innerHTML = `<div class="slot-item"><div class="s-emoji">🎲</div><div class="s-name">${t.slotInit}</div><div class="s-tag">${t.listenSlotTag}</div></div>`;
+    document.getElementById('listenDesc').innerHTML = t.listenDescInit;
+    document.getElementById('listenVerdict').innerHTML = t.listenVerdictInit;
+    document.getElementById('listenBtn').disabled = false;
+  } else if (id === 'luck') {
+    document.getElementById('lcard').classList.remove('show');
+    document.getElementById('luckOrbWrap').classList.remove('shaking');
+    const orb = document.getElementById('luckOrb');
+    orb.classList.remove('go');
+    document.getElementById('luckBtn').disabled = false;
+  } else if (id === 'vs') {
+    document.getElementById('optA').value = '';
+    document.getElementById('optB').value = '';
+    document.getElementById('resCard').classList.remove('show');
+    document.querySelectorAll('.vs-card').forEach(c => c.classList.remove('flash-active','flash-winner'));
+  }
+}
+
+function switchPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.navitem').forEach(n => n.classList.remove('on'));
+  resetPage(id);
+  document.getElementById('page-' + id).classList.add('active');
+  el.classList.add('on');
+}
+function switchToPage(id) {
+  const nav = document.getElementById('nav-' + id);
+  switchPage(id, nav);
+}
+
+// ---- Food Data ----
+const foods = [
+  {n:"火锅",e:"🫕",cat:"烧烤",tag:"热辣爽口",desc:"想吃什么涮什么，边吃边聊最治愈，就是出来一身味儿。",v:"今晚就火锅！别想了，去订位。",
+   ko:{n:"훠궈",tag:"얼얼하고 시원한",desc:"먹고 싶은 걸 다 넣어서 끓여 먹는 재미, 수다 떨면서 먹으면 최고의 힐링.",v:"오늘 저녁은 훠궈! 고민 말고 자리 잡으러 가자."},
+   en:{n:"Hot Pot",tag:"Spicy & Satisfying",desc:"Dip whatever you want, chat while you cook — the ultimate social meal.",v:"Hot pot tonight! Stop overthinking and go book a table."},
+   ja:{n:"火鍋",tag:"ピリ辛爽快",desc:"好きなものを鍋に入れて、話しながら食べる最高の癒し。",v:"今夜は火鍋！迷わず予約しよう。"}},
+  {n:"烤肉",e:"🥩",cat:"烧烤",tag:"香气逼人",desc:"自己动手烤，仪式感拉满。烟熏头发是代价，但值。",v:"冲！找个好烤肉店，今晚犒劳自己。",
+   ko:{n:"고기구이",tag:"고소한 향기",desc:"직접 구워 먹는 재미, 의식감 만점. 머리에 연기 냄새가 배는 건 감수해야 하지만 그만한 가치가 있어.",v:"가자! 좋은 고깃집 찾아서 오늘 밤 자신을 위로해줘."},
+   en:{n:"BBQ",tag:"Smoky & Delicious",desc:"Grill it yourself, the ritual is half the fun. Smoky hair is the price — worth it.",v:"Go! Find a good BBQ spot and treat yourself tonight."},
+   ja:{n:"焼き肉",tag:"香ばしい",desc:"自分で焼く楽しさ、達成感満点。髪に煙の匂いがつくけど、それも含めて最高。",v:"行こう！いい焼き肉屋を見つけて今夜は自分へのご褒美。"}},
+  {n:"麻辣烫",e:"🍲",cat:"小吃",tag:"随便涮涮",desc:"想吃什么自己选，便宜量大，下班路上顺手解决。",v:"去楼下麻辣烫，简单快，吃完回家躺着。",
+   ko:{n:"마라탕",tag:"얼얼한 국물",desc:"먹고 싶은 재료를 직접 골라서 넣는 재미, 저렴하고 양도 많아서 퇴근길에 딱이야.",v:"동네 마라탕 집으로 고! 간단하고 빠르게, 먹고 집에서 쉬자."},
+   en:{n:"Mala Tang",tag:"Numbing Spice",desc:"Pick your own ingredients, cheap and filling — perfect for a quick meal after work.",v:"Head to the nearest mala tang spot. Quick, easy, done."},
+   ja:{n:"麻辣湯",tag:"しびれる辛さ",desc:"好きな食材を自分で選べる。安くてボリューム満点、仕事帰りにサクッと。",v:"近くの麻辣湯店へGO！手軽に済ませて家でゆっくりしよう。"}},
+  {n:"寿司",e:"🍣",cat:"日韩",tag:"清爽精致",desc:"不重不腻，吃完不撑，想要仪式感又不想大动干戈的好选择。",v:"今天来点精致的！找家好评寿司店。",
+   ko:{n:"초밥",tag:"깔끔하고 세련된",desc:"느끼하지 않고 먹고 나서 배부르지 않아, 특별한 느낌을 원하지만 너무 번거롭긴 싫을 때 딱.",v:"오늘은 좀 고급스럽게! 후기 좋은 초밥집 찾아봐."},
+   en:{n:"Sushi",tag:"Fresh & Elegant",desc:"Light, clean, won't weigh you down. Perfect when you want something special without too much fuss.",v:"Treat yourself today! Find a highly-rated sushi place."},
+   ja:{n:"寿司",tag:"さっぱり上品",desc:"重くなく食べ飽きない、特別感を味わいたいけど大げさにはしたくない時にぴったり。",v:"今日はちょっと贅沢に！口コミのいい寿司屋へ。"}},
+  {n:"拉面",e:"🍜",cat:"日韩",tag:"暖胃舒心",desc:"一碗热汤面下去，什么烦恼都没了，冬天必备神物。",v:"去吃拉面！一碗下去整个人都暖了。",
+   ko:{n:"라멘",tag:"속을 따뜻하게",desc:"뜨거운 국물 한 그릇이면 무슨 고민이든 사라져, 추운 날 필수템.",v:"라멘 먹으러 가자! 한 그릇 먹으면 온몸이 따뜻해져."},
+   en:{n:"Ramen",tag:"Warm & Comforting",desc:"A bowl of hot ramen makes every worry disappear. The ultimate cold-day essential.",v:"Go get ramen! One bowl and you'll feel completely warm."},
+   ja:{n:"ラーメン",tag:"胃が喜ぶ",desc:"熱いスープを一杯飲めば悩みが消える、寒い日のマストアイテム。",v:"ラーメン食べに行こう！一杯飲めば体中が温まる。"}},
+  {n:"炸鸡",e:"🍗",cat:"小吃",tag:"解压神器",desc:"炸鸡万能，不开心吃，开心也吃，配啤酒或可乐都绝。",v:"炸鸡今晚是主角，叫外卖还是出门随你。",
+   ko:{n:"치킨",tag:"스트레스 해소 아이템",desc:"치킨은 만능이야, 기분 안 좋을 때도 먹고 좋을 때도 먹고, 맥주나 콜라랑 궁합 최고.",v:"오늘 밤 주인공은 치킨! 배달이든 직접 가든 네 마음대로."},
+   en:{n:"Fried Chicken",tag:"Ultimate Stress Reliever",desc:"Fried chicken is universal — eat it when you're sad, eat it when you're happy. Perfect with beer or cola.",v:"Fried chicken is the star tonight — order delivery or head out, your call."},
+   ja:{n:"フライドチキン",tag:"ストレス解消",desc:"フライドチキンは万能、気分が悪い時も良い時も食べたくなる。ビールやコーラとの相性抜群。",v:"今夜の主役はフライドチキン！デリバリーでも外食でもどっちでもOK。"}},
+  {n:"牛肉面",e:"🍝",cat:"面食",tag:"扎实顶饱",desc:"一碗好牛肉面能治愈一整天的疲惫，汤底浓、面劲道。",v:"找家正经牛肉面馆，今天就要这一碗。",
+   ko:{n:"소고기 국수",tag:"든든하게 배채우기",desc:"진한 국물에 쫄깃한 면, 하루의 피로를 한 그릇으로 치유.",v:"제대로 된 소고기 국수집 찾아서 오늘 이 한 그릇 먹어."},
+   en:{n:"Beef Noodle Soup",tag:"Hearty & Filling",desc:"Rich broth, chewy noodles — one bowl can cure a whole day's exhaustion.",v:"Find a proper beef noodle shop. Today calls for this bowl."},
+   ja:{n:"牛肉麺",tag:"しっかり満腹",desc:"濃厚なスープにコシのある麺、一杯で一日の疲れが癒される。",v:"ちゃんとした牛肉麺のお店を探して、今日はこの一杯。"}},
+  {n:"煲仔饭",e:"🍚",cat:"中餐",tag:"香气扑鼻",desc:"锅底那层焦脆的锅巴才是灵魂，配腊肠或排骨，简直幸福。",v:"去吃煲仔饭！锅巴一定要刮干净。",
+   ko:{n:"솥밥",tag:"고소한 향기",desc:"냄비 바닥의 누룽지가 진짜 영혼이야, 소시지나 갈비랑 같이 먹으면 행복 그 자체.",v:"솥밥 먹으러 가자! 누룽지는 꼭 긁어먹어야 해."},
+   en:{n:"Clay Pot Rice",tag:"Aromatic Delight",desc:"The crispy rice crust at the bottom is the whole point. With sausage or ribs — pure happiness.",v:"Go get clay pot rice! Make sure you scrape up every bit of that crust."},
+   ja:{n:"土鍋ご飯",tag:"香り豊か",desc:"鍋底のおこげが魂、腸詰めや排骨と合わせると幸せの極み。",v:"土鍋ご飯を食べに行こう！おこげは必ず全部食べてね。"}},
+  {n:"披萨",e:"🍕",cat:"西餐",tag:"随性好吃",desc:"芝士拉丝永远不会骗人，一个人外卖一群人分着吃都行。",v:"今晚来披萨！外卖点起来。",
+   ko:{n:"피자",tag:"언제나 맛있는",desc:"치즈가 쭉 늘어나는 건 절대 거짓말 안 해, 혼자 시켜도 여럿이 나눠 먹어도 다 좋아.",v:"오늘 밤은 피자! 배달 시켜."},
+   en:{n:"Pizza",tag:"Always A Winner",desc:"Melty cheese never lies. Order for yourself or share with a crowd — always hits.",v:"Pizza tonight! Get that delivery going."},
+   ja:{n:"ピザ",tag:"いつでも美味しい",desc:"チーズが伸びる瞬間は裏切らない、一人でも大人数でもどちらでもOK。",v:"今夜はピザ！デリバリーを頼もう。"}},
+  {n:"沙拉",e:"🥗",cat:"清淡",tag:"轻盈健康",desc:"蔬菜水果随便搭，热量低又顶饱，吃完感觉自己很自律。",v:"今天来份沙拉，身体会感谢你的。",
+   ko:{n:"샐러드",tag:"가볍고 건강한",desc:"채소랑 과일 아무거나 조합해서 먹어, 칼로리 낮으면서 배부르고, 먹고 나면 뭔가 자기관리 잘 하는 기분.",v:"오늘은 샐러드 한 접시, 몸이 고마워할 거야."},
+   en:{n:"Salad",tag:"Light & Healthy",desc:"Mix any veggies and fruits, low calorie but filling — you'll feel proud of yourself after.",v:"Salad today. Your body will thank you."},
+   ja:{n:"サラダ",tag:"ヘルシー軽やか",desc:"野菜や果物を自由に組み合わせ、低カロリーなのに満腹感あり、食べた後に自律心が芽生える。",v:"今日はサラダ、体が感謝するよ。"}},
+  {n:"粥",e:"🥣",cat:"清淡",tag:"养胃暖心",desc:"皮蛋瘦肉粥、南瓜粥、白粥配咸菜，简单养胃，吃完心里软软的。",v:"来碗粥吧，今天不用吃太复杂的。",
+   ko:{n:"죽",tag:"위를 달래주는",desc:"피단 살코기죽, 호박죽, 흰죽에 장아찌... 간단하고 속이 편해, 먹고 나면 마음이 따뜻해져.",v:"죽 한 그릇 어때, 오늘은 복잡하게 먹을 필요 없어."},
+   en:{n:"Congee / Porridge",tag:"Gentle & Warming",desc:"Century egg congee, pumpkin porridge, plain rice with pickles — simple, easy on the stomach, comforting.",v:"Have a bowl of porridge. Nothing complicated today."},
+   ja:{n:"お粥",tag:"胃に優しい",desc:"皮蛋と肉のお粥、かぼちゃ粥、白粥にお漬物... シンプルで胃に優しく、食べると心が和む。",v:"お粥を一杯、今日は複雑なものを食べなくていい。"}},
+  {n:"烤串",e:"🍢",cat:"烧烤",tag:"夜宵之王",desc:"羊肉串、鸡翅、烤玉米，配一瓶啤酒，夏夜路边摊，人生最值。",v:"出门撸串！今晚就要这个烟火气。",
+   ko:{n:"꼬치구이",tag:"야식의 왕",desc:"양고기 꼬치, 닭날개, 구운 옥수수에 맥주 한 병, 여름 밤 노점상에서 먹는 인생 최고의 순간.",v:"나가서 꼬치 먹자! 오늘 밤은 이 활기찬 분위기가 필요해."},
+   en:{n:"Grilled Skewers",tag:"King of Late Night",desc:"Lamb skewers, chicken wings, grilled corn with a cold beer on a summer street stall — pure magic.",v:"Get out and get some skewers! Tonight calls for that street food energy."},
+   ja:{n:"串焼き",tag:"夜食の王様",desc:"羊の串、チキンウィング、焼きとうもろこし、ビール一本、夏の夜の屋台で食べるのは最高の瞬間。",v:"外に出て串焼きを食べよう！今夜はこの活気ある雰囲気が必要。"}},
+  {n:"汉堡",e:"🍔",cat:"西餐",tag:"快手管饱",desc:"不想思考吃什么的时候就选汉堡，快、管饱、没什么好纠结的。",v:"汉堡解决！快去点，别再想了。",
+   ko:{n:"햄버거",tag:"빠르고 든든한",desc:"뭐 먹을지 생각하기 싫을 때는 햄버거, 빠르고 배부르고, 고민할 것도 없어.",v:"햄버거로 해결! 빨리 주문하고 고민 그만해."},
+   en:{n:"Burger",tag:"Fast & Filling",desc:"When you don't want to think — just get a burger. Fast, filling, no drama.",v:"Burger it is! Go order one and stop overthinking."},
+   ja:{n:"バーガー",tag:"手軽でお腹いっぱい",desc:"何を食べるか考えたくない時はバーガー、早い、満腹になる、悩む必要なし。",v:"バーガーで解決！さっさと注文して、もう考えなくていい。"}},
+  {n:"饺子",e:"🥟",cat:"中餐",tag:"万能安慰",desc:"不管什么心情，一盘热腾腾的饺子都能让你好受一点。",v:"吃饺子！煮一锅，今晚就要这个温度。",
+   ko:{n:"만두",tag:"만능 위로 음식",desc:"어떤 기분이든 뜨끈한 만두 한 접시면 조금은 나아져.",v:"만두 먹자! 한 솥 삶아서, 오늘 밤은 이 따뜻함이 필요해."},
+   en:{n:"Dumplings",tag:"Universal Comfort Food",desc:"Whatever your mood, a plate of hot dumplings always makes things a little better.",v:"Dumplings! Cook up a big pot — tonight calls for that warmth."},
+   ja:{n:"餃子",tag:"万能の癒し",desc:"どんな気分でも、熱々の餃子一皿で少し気分が良くなる。",v:"餃子を食べよう！一鍋茹でて、今夜はこの温もりが必要。"}},
+  {n:"麻辣香锅",e:"🌶️",cat:"烧烤",tag:"够劲够爽",desc:"自选食材，麻辣爆炒，口味重的最爱，吃完嘴唇红红的那种满足。",v:"麻辣香锅！今天就要辣得过瘾。",
+   ko:{n:"마라샹궈",tag:"강렬하고 시원한",desc:"재료 직접 골라서 마라 볶음, 자극적인 맛 좋아하는 사람 최애, 입술이 빨개질 만큼 먹는 그 만족감.",v:"마라샹궈! 오늘은 얼얼하게 매운 맛이 필요해."},
+   en:{n:"Mala Stir-fry",tag:"Bold & Intense",desc:"Choose your ingredients, stir-fry in numbing spice — for those who love bold flavors. Red lips guaranteed.",v:"Mala stir-fry! Today you need that lip-numbing spice."},
+   ja:{n:"麻辣香鍋",tag:"刺激的で爽快",desc:"食材を自分で選んでマーラー炒め、スパイシー好きの最愛、唇が赤くなるほど食べる満足感。",v:"麻辣香鍋！今日はしびれる辛さが必要。"}},
+  {n:"小龙虾",e:"🦞",cat:"烧烤",tag:"夏日限定",desc:"剥虾壳的过程本身就是享受，十三香或蒜蓉随便哪个都赢。",v:"今晚小龙虾！叫上朋友，手套备好。",
+   ko:{n:"가재 요리",tag:"여름 한정",desc:"껍질 벗기는 과정 자체가 즐거움이야, 오향 소스든 마늘 소스든 다 맛있어.",v:"오늘 밤은 가재! 친구 불러서 장갑 준비해."},
+   en:{n:"Crayfish",tag:"Summer Special",desc:"Peeling the shells is half the fun. Spiced or garlic — both are winners.",v:"Crayfish tonight! Call some friends and get those gloves ready."},
+   ja:{n:"ザリガニ料理",tag:"夏季限定",desc:"殻を剥く過程自体が楽しみ、十三香でもガーリックでもどちらも最高。",v:"今夜はザリガニ！友達を呼んで手袋を準備して。"}},
+  {n:"炒饭",e:"🍳",cat:"中餐",tag:"简单满足",desc:"蛋炒饭永远是最后的救赎，简单，香，从不让人失望。",v:"来份炒饭，今天不想太复杂。",
+   ko:{n:"볶음밥",tag:"간단하고 맛있는",desc:"계란 볶음밥은 언제나 최후의 보루, 간단하고 고소하고, 절대 실망 안 시켜.",v:"볶음밥 한 그릇, 오늘은 복잡하게 먹기 싫어."},
+   en:{n:"Fried Rice",tag:"Simple Satisfaction",desc:"Egg fried rice is always the last resort — simple, fragrant, never disappoints.",v:"Get some fried rice. Not in the mood for anything complicated today."},
+   ja:{n:"チャーハン",tag:"シンプルで満足",desc:"卵チャーハンはいつでも最後の砦、シンプルで香ばしく、裏切らない。",v:"チャーハン一皿、今日は複雑なものは食べたくない。"}},
+  {n:"螺蛳粉",e:"🍜",cat:"面食",tag:"重口味首选",desc:"酸臭鲜辣，爱的人无法自拔，配腐竹、酸笋、木耳，一碗不够。",v:"螺蛳粉！今天就要这个重口味。",
+   ko:{n:"뤄쓰펀",tag:"자극적인 맛 최강자",desc:"새콤하고 냄새나고 신선하고 매콤한, 한번 빠지면 헤어나올 수 없어, 유부피·죽순·목이버섯이랑 같이 먹으면 한 그릇이 모자라.",v:"뤄쓰펀! 오늘은 이 강렬한 맛이 필요해."},
+   en:{n:"Luosifen (Snail Noodles)",tag:"Bold Flavor Champion",desc:"Sour, funky, fresh, spicy — once you're hooked there's no going back. One bowl is never enough.",v:"Luosifen! Today you need that bold, polarizing flavor."},
+   ja:{n:"螺蛳粉",tag:"クセ強フード筆頭",desc:"酸っぱくて臭くて鮮度があって辛い、ハマったら抜け出せない、腐竹・たけのこ・きくらげと一緒に食べると一杯じゃ足りない。",v:"螺蛳粉！今日はこのクセ強な味が必要。"}},
+  {n:"烤鱼",e:"🐠",cat:"烧烤",tag:"下饭神器",desc:"整条鱼烤得焦香，底下垫满蔬菜，辣椒油一浇，米饭吃三碗都不够。",v:"去吃烤鱼！今晚要吃得豪气。",
+   ko:{n:"구운 생선",tag:"밥도둑",desc:"통째로 구워 바삭바삭한 생선, 아래에 채소 가득, 고추기름 끼얹으면 밥 세 공기도 모자라.",v:"구운 생선 먹으러 가자! 오늘 밤은 호탕하게 먹어야 해."},
+   en:{n:"Grilled Fish",tag:"Ultimate Rice Pairing",desc:"Whole fish roasted to a crisp, piled on veggies, doused in chili oil — you'll need three bowls of rice.",v:"Go get grilled fish! Tonight you're eating like royalty."},
+   ja:{n:"焼き魚",tag:"ご飯泥棒",desc:"丸ごと焼いた香ばしい魚、下に野菜がいっぱい、唐辛子油をかければご飯が三杯でも足りない。",v:"焼き魚を食べに行こう！今夜は豪快に食べよう。"}},
+  {n:"酸菜鱼",e:"🐟",cat:"中餐",tag:"酸辣鲜香",desc:"鱼片嫩滑，汤底酸辣，夹一片鱼配一口汤，停不下来。",v:"酸菜鱼！今晚就要这个鲜辣。",
+   ko:{n:"신김치 생선탕",tag:"새콤달콤 매콤",desc:"부드러운 생선살, 새콤하고 매콤한 국물, 생선 한 점에 국물 한 모금이면 멈출 수가 없어.",v:"신김치 생선탕! 오늘 밤은 이 신선하고 매콤한 맛이 필요해."},
+   en:{n:"Pickled Cabbage Fish",tag:"Sour, Spicy & Fresh",desc:"Silky fish slices, tangy spicy broth — one piece of fish with a sip of soup and you can't stop.",v:"Pickled cabbage fish! Tonight calls for that fresh, spicy kick."},
+   ja:{n:"酸菜魚",tag:"酸辛鮮香",desc:"なめらかな魚の切り身、酸辛いスープ、魚一切れにスープ一口で止まらなくなる。",v:"酸菜魚！今夜はこの酸辛くて新鮮な味が必要。"}},
+  {n:"意大利面",e:"🍝",cat:"西餐",tag:"轻松西式",desc:"番茄肉酱或奶油培根，随便哪个都能让你感觉今天过得不错。",v:"意面！今晚给自己做一顿或出去吃都行。",
+   ko:{n:"파스타",tag:"가볍고 서양식",desc:"토마토 소스든 크림 베이컨이든, 뭐든 오늘 하루가 나쁘지 않았다는 기분을 들게 해줘.",v:"파스타! 오늘 밤 직접 만들어 먹거나 나가서 먹거나 다 좋아."},
+   en:{n:"Pasta",tag:"Easy & Western",desc:"Tomato meat sauce or creamy carbonara — either one makes you feel like today was pretty good.",v:"Pasta! Cook it yourself tonight or head out — both work."},
+   ja:{n:"パスタ",tag:"気軽な洋食",desc:"ミートソースでもカルボナーラでも、どちらも今日一日が悪くなかったと感じさせてくれる。",v:"パスタ！今夜は自分で作るか外食するかどちらでもOK。"}},
+  {n:"冰激凌",e:"🍦",cat:"甜食",tag:"随时来一个",desc:"不管什么心情，一个好吃的冰激凌都能让世界好一点。",v:"去买冰激凌！今天就要甜。",
+   ko:{n:"아이스크림",tag:"언제나 한 개",desc:"어떤 기분이든 맛있는 아이스크림 하나면 세상이 조금은 나아져.",v:"아이스크림 사러 가자! 오늘은 달콤한 게 필요해."},
+   en:{n:"Ice Cream",tag:"Always A Good Idea",desc:"Whatever your mood, a good ice cream makes the world a little better.",v:"Go buy some ice cream! Today calls for sweetness."},
+   ja:{n:"アイスクリーム",tag:"いつでも食べたい",desc:"どんな気分でも、美味しいアイスクリームが一つあれば世界が少し良くなる。",v:"アイスクリームを買いに行こう！今日は甘いものが必要。"}},
+  {n:"奶茶小食",e:"🧋",cat:"甜食",tag:"轻松下午茶",desc:"一杯奶茶配几个小食，不用正经吃饭，今天就这样随便过。",v:"点杯奶茶，今天不想费心吃饭。",
+   ko:{n:"버블티 간식",tag:"가벼운 오후 티타임",desc:"버블티 한 잔에 간식 몇 가지, 제대로 밥 안 먹어도 되는 날, 오늘은 이렇게 대충 보내자.",v:"버블티 한 잔 주문해, 오늘은 밥 챙겨 먹기 귀찮아."},
+   en:{n:"Bubble Tea & Snacks",tag:"Casual Afternoon Tea",desc:"A cup of boba with some small snacks — no proper meal needed. Just coast through today.",v:"Order some bubble tea. Not feeling like a real meal today."},
+   ja:{n:"タピオカ＆おやつ",tag:"気軽なアフタヌーン",desc:"タピオカ一杯にちょっとしたおやつ、ちゃんとした食事じゃなくていい、今日はそんな気分。",v:"タピオカを頼んで、今日はちゃんとした食事をする気分じゃない。"}},
+  {n:"牛排",e:"🥩",cat:"西餐",tag:"今天犒劳自己",desc:"三分熟牛排切开来粉嫩多汁，今天你值得。",v:"去吃牛排！今天不要委屈自己。",
+   ko:{n:"스테이크",tag:"오늘은 나를 위해",desc:"미디엄 레어 스테이크 잘랐을 때 촉촉하고 부드러운 그 느낌, 오늘 너는 그럴 자격이 있어.",v:"스테이크 먹으러 가자! 오늘은 자신을 홀대하지 마."},
+   en:{n:"Steak",tag:"Treat Yourself Today",desc:"Medium rare, pink and juicy — today you deserve it.",v:"Go get steak! Don't shortchange yourself today."},
+   ja:{n:"ステーキ",tag:"今日は自分へのご褒美",desc:"ミディアムレアで切るとジューシーでしっとり、今日はあなたにその価値がある。",v:"ステーキを食べに行こう！今日は自分を粗末にしないで。"}},
+  {n:"红烧肉",e:"🥩",cat:"中餐",tag:"家常硬菜",desc:"肥而不腻，入口即化，配白米饭，这就是最朴实的满足感。",v:"去找一家做红烧肉的馆子，今晚要吃得踏实。",
+   ko:{n:"홍소육 (간장 돼지고기)",tag:"든든한 집밥 메뉴",desc:"기름지지만 느끼하지 않고, 입에서 살살 녹고, 흰 쌀밥이랑 같이 먹으면 가장 소박한 행복.",v:"홍소육 하는 식당 찾아서, 오늘 밤은 든든하게 먹어."},
+   en:{n:"Red-Braised Pork Belly",tag:"Classic Home Cooking",desc:"Rich but not greasy, melts in your mouth, with white rice — the most honest kind of satisfaction.",v:"Find a restaurant that does braised pork. Tonight you need a real, solid meal."},
+   ja:{n:"豚の角煮",tag:"家庭の定番おかず",desc:"脂っこくなく口の中でとろける、白ご飯と合わせれば最もシンプルな幸せ。",v:"豚の角煮のお店を探して、今夜はしっかり食べよう。"}},
+];
+
+// ---- Play Data ----
+const plays = [
+  {n:"逛公园",e:"🌳",cat:"户外",tag:"散散心",desc:"带上耳机或者什么都不带，走走路晒晒太阳，比任何事都治愈。",v:"出发去公园！换双舒服的鞋，走就完了。",
+   ko:{n:"공원 산책",tag:"마음 달래기",desc:"이어폰 끼고 걷거나 아무것도 없이 그냥 걷기, 햇빛 쬐면서 걸으면 어떤 것보다 치유가 돼.",v:"공원으로 출발! 편한 신발 신고 그냥 걸어."},
+   en:{n:"Park Walk",tag:"Clear Your Head",desc:"Headphones in or nothing at all — walk, get some sun. Better than almost anything.",v:"Head to the park! Put on comfortable shoes and just walk."},
+   ja:{n:"公園散歩",tag:"気分転換",desc:"イヤホンをつけて、または何も持たず、歩いて日光を浴びる、何よりも癒される。",v:"公園へ出発！歩きやすい靴を履いて、ただ歩けばいい。"}},
+  {n:"看电影",e:"🎬",cat:"室内",tag:"放空两小时",desc:"找一部想看很久的片，买桶爆米花，世界暂时和你没关系。",v:"去电影院！现在就去查排片，选一部买票。",
+   ko:{n:"영화 보기",tag:"2시간 머리 비우기",desc:"오래 보고 싶었던 영화 한 편 골라서 팝콘 사면, 세상이랑 잠깐 작별이야.",v:"영화관 가자! 지금 상영작 확인하고 티켓 끊어."},
+   en:{n:"Movie Theater",tag:"2 Hours of Escape",desc:"Pick a film you've been meaning to watch, buy some popcorn — the world can wait.",v:"Go to the movies! Check what's playing right now and get a ticket."},
+   ja:{n:"映画館",tag:"2時間の現実逃避",desc:"ずっと観たかった映画を選んでポップコーンを買えば、しばらく世界と無縁になれる。",v:"映画館へ！今すぐ上映時間を調べてチケットを買おう。"}},
+  {n:"逛书店",e:"📚",cat:"文艺",tag:"安静充电",desc:"不用买，就逛，翻翻书架，喝杯咖啡，整个人都沉静下来。",v:"去书店坐一下午！手机静音，世界清净。",
+   ko:{n:"서점 구경",tag:"조용한 충전",desc:"사지 않아도 돼, 그냥 둘러보고 책장 넘겨보고 커피 한 잔 마시면 온몸이 차분해져.",v:"서점에서 오후를 보내자! 핸드폰 무음, 세상이 조용해져."},
+   en:{n:"Bookstore Browse",tag:"Quiet Recharge",desc:"You don't have to buy anything — just browse, flip through books, get a coffee. You'll feel calmer.",v:"Spend an afternoon at a bookstore! Silence your phone and let the world quiet down."},
+   ja:{n:"書店めぐり",tag:"静かな充電",desc:"買わなくていい、ただ歩いて本棚を眺めてコーヒーを飲む、それだけで心が落ち着く。",v:"書店で午後を過ごそう！スマホをサイレントにして、世界を静かにしよう。"}},
+  {n:"爬山",e:"⛰️",cat:"运动",tag:"出汗爽快",desc:"爬上去那一刻看到的风景，会让你觉得所有纠结都是小事。",v:"去爬山！早点出发，爬完吃顿好的犒劳自己。",
+   ko:{n:"등산",tag:"땀 흘리고 시원해",desc:"정상에서 보이는 그 풍경을 보면, 그 모든 고민이 별것 아닌 것 같아.",v:"등산 가자! 일찍 출발하고, 다 오르면 맛있는 거 먹어."},
+   en:{n:"Hiking",tag:"Sweat It Out",desc:"The view from the top will make all your worries feel small.",v:"Go hiking! Leave early and treat yourself to a good meal after."},
+   ja:{n:"登山",tag:"汗をかいてスッキリ",desc:"登り切った瞬間に見える景色が、すべての悩みを小さく感じさせてくれる。",v:"山に登ろう！早めに出発して、登り切ったら美味しいものを食べよう。"}},
+  {n:"打羽毛球",e:"🏸",cat:"运动",tag:"简单爽快",desc:"找个朋友对打，半小时汗流浃背，什么烦恼都被打跑了。",v:"约人去打羽毛球！场地不贵，出汗值回票价。",
+   ko:{n:"배드민턴",tag:"간단하고 시원해",desc:"친구랑 같이 치면, 30분만 해도 땀 뻘뻘, 무슨 고민이든 날아가.",v:"배드민턴 치러 가자! 코트 비싸지 않고, 땀 흘리는 값어치 해."},
+   en:{n:"Badminton",tag:"Simple & Refreshing",desc:"Rally with a friend for 30 minutes — you'll be soaked in sweat and all your worries will be gone.",v:"Call someone for badminton! Courts are cheap and the sweat is worth it."},
+   ja:{n:"バドミントン",tag:"シンプルでスッキリ",desc:"友達とラリーして、30分で汗だくになれば悩みなんて全部吹き飛ぶ。",v:"バドミントンに行こう！コートは安いし、汗をかく価値がある。"}},
+  {n:"逛夜市",e:"🏮",cat:"社交",tag:"烟火气满满",desc:"边走边吃，边看边聊，夜市是治愈都市人的最低成本方式。",v:"晚上去逛夜市！约上朋友，吃到扶墙走。",
+   ko:{n:"야시장 구경",tag:"활기찬 분위기",desc:"걸으면서 먹고, 보면서 얘기하고, 야시장은 도시 사람들을 치유하는 가장 저렴한 방법이야.",v:"저녁에 야시장 가자! 친구 불러서 배 터질 때까지 먹어."},
+   en:{n:"Night Market",tag:"Vibrant & Lively",desc:"Walk, eat, look, chat — the night market is the cheapest way to heal a tired urban soul.",v:"Go to the night market tonight! Call some friends and eat until you can't walk."},
+   ja:{n:"夜市",tag:"活気いっぱい",desc:"歩きながら食べて、見ながら話して、夜市は都会人を癒す最もコスパ高い方法。",v:"夜は夜市へ行こう！友達を誘って、お腹いっぱいになるまで食べよう。"}},
+  {n:"去咖啡馆",e:"☕",cat:"一个人",tag:"独处充电",desc:"点一杯喜欢的，带本书或者发发呆，给自己一段不被打扰的时间。",v:"去找家好看的咖啡馆，今天要好好宠一下自己。",
+   ko:{n:"카페 가기",tag:"혼자 충전하기",desc:"좋아하는 음료 시키고, 책 가져오거나 그냥 멍때리고, 방해받지 않는 나만의 시간.",v:"예쁜 카페 찾아서 가봐, 오늘은 나 자신을 좀 챙겨줘."},
+   en:{n:"Café Solo",tag:"Alone Time Recharge",desc:"Order your favorite drink, bring a book or just zone out — give yourself uninterrupted time.",v:"Find a nice café and go. Today is about treating yourself well."},
+   ja:{n:"カフェでひとり",tag:"ひとりで充電",desc:"好きな飲み物を頼んで、本を持っていくかぼーっとするだけ、邪魔されない自分だけの時間。",v:"素敵なカフェを探して行こう、今日は自分を大切にする日。"}},
+  {n:"骑行",e:"🚴",cat:"运动",tag:"自由感十足",desc:"骑上车出发，风吹过来的那一刻，所有压力都被甩在身后。",v:"骑车出发！随便骑到哪，感受一下真正的自由。",
+   ko:{n:"자전거 타기",tag:"자유 그 자체",desc:"자전거 타고 출발, 바람이 불어오는 그 순간 모든 스트레스가 뒤에 남겨져.",v:"자전거 타고 출발! 어디든 가서 진짜 자유를 느껴봐."},
+   en:{n:"Cycling",tag:"Pure Freedom",desc:"Ride out, and the moment the wind hits your face — all your stress gets left behind.",v:"Hop on a bike and ride! Go anywhere. Feel actual freedom."},
+   ja:{n:"サイクリング",tag:"自由感満点",desc:"自転車に乗って出発、風が吹いてくるその瞬間、すべてのプレッシャーが後ろに置いてかれる。",v:"自転車で出発！どこへでも行って、本当の自由を感じてみよう。"}},
+  {n:"逛美术馆",e:"🖼️",cat:"文艺",tag:"高级感拉满",desc:"不一定看得懂，但走一圈出来，整个人气质都不一样了。",v:"去美术馆！门票不贵，收获可能超出预期。",
+   ko:{n:"미술관 관람",tag:"고급스러운 느낌",desc:"다 이해하지 못해도 괜찮아, 한 바퀴 돌고 나오면 온 사람이 달라 보여.",v:"미술관 가자! 입장료 비싸지 않고, 얻는 게 생각보다 많을 수도 있어."},
+   en:{n:"Art Museum",tag:"Elevated Vibes",desc:"You don't have to understand it all — just walking through changes something about you.",v:"Go to an art museum! Tickets aren't expensive and you might get more than you expect."},
+   ja:{n:"美術館",tag:"洗練された雰囲気",desc:"すべてわからなくてもいい、一周して出てきたら、なんとなく自分が変わった気がする。",v:"美術館へ！入場料は安く、得るものは予想以上かもしれない。"}},
+  {n:"KTV",e:"🎤",cat:"社交",tag:"解压神器",desc:"不管唱得好不好，大声吼几首歌出来，整个人都轻松了。",v:"去KTV！今天就要放声唱，什么烦恼一起喊出去。",
+   ko:{n:"노래방",tag:"스트레스 해소 필수템",desc:"잘 부르든 못 부르든 상관없어, 크게 몇 곡 소리 질러봐, 온몸이 가벼워져.",v:"노래방 가자! 오늘은 실컷 노래해, 고민 같이 다 소리 질러."},
+   en:{n:"Karaoke",tag:"Ultimate Stress Relief",desc:"Doesn't matter if you can sing — belt out a few songs and you'll feel ten pounds lighter.",v:"Go to karaoke! Sing your heart out today and shout your worries away."},
+   ja:{n:"カラオケ",tag:"ストレス解消必須アイテム",desc:"上手くても下手でも関係ない、大声で数曲歌えば、体全体が軽くなる。",v:"カラオケへ！今日は思いっきり歌って、悩みを一緒に叫んで出そう。"}},
+  {n:"露营",e:"⛺",cat:"户外",tag:"短暂逃离",desc:"离城市远一点，坐在草地上看星星，才发现生活可以很简单。",v:"去露营！准备好装备，周末出发，绝对值得。",
+   ko:{n:"캠핑",tag:"잠깐의 도피",desc:"도시에서 조금 멀어지면, 풀밭에 앉아 별을 보며 삶이 이렇게 단순할 수도 있구나 싶어.",v:"캠핑 가자! 장비 챙겨서 주말에 출발, 분명 그럴 가치가 있어."},
+   en:{n:"Camping",tag:"Brief Escape",desc:"Get a little distance from the city — sit in a field, look at stars, and rediscover how simple life can be.",v:"Go camping! Pack your gear and head out this weekend — absolutely worth it."},
+   ja:{n:"キャンプ",tag:"一時的な逃避",desc:"都市から少し離れて、草原に座って星を見れば、生活がこんなにシンプルになれると気づく。",v:"キャンプへ行こう！道具を準備して週末に出発、絶対に価値がある。"}},
+  {n:"打台球",e:"🎱",cat:"社交",tag:"轻松聚会",desc:"不需要太强的技术，几个朋友打打闹闹，聊聊天，时间过得很快。",v:"去打台球！找两个朋友，今晚不要太正经。",
+   ko:{n:"당구",tag:"가벼운 모임",desc:"기술 없어도 돼, 친구 몇 명이서 장난치고 수다 떨다 보면 시간이 금방이야.",v:"당구 치러 가자! 친구 둘만 불러서, 오늘 밤은 너무 진지하게 굴지 마."},
+   en:{n:"Billiards / Pool",tag:"Easy Hangout",desc:"You don't need skill — a few friends joking around and chatting, the time flies.",v:"Go play pool! Grab two friends and don't take tonight too seriously."},
+   ja:{n:"ビリヤード",tag:"気軽な集まり",desc:"技術がなくてもいい、友達数人でワイワイしながら話していれば、時間があっという間に過ぎる。",v:"ビリヤードへ行こう！友達を2人誘って、今夜はあまり真面目にならなくていい。"}},
+  {n:"逛花市",e:"🌸",cat:"文艺",tag:"治愈系",desc:"随便买一束花带回家，整个房间的氛围都不一样了。",v:"去花市！买束自己喜欢的花，今天值得这点小确幸。",
+   ko:{n:"꽃시장 구경",tag:"힐링 그 자체",desc:"마음에 드는 꽃 한 다발 사서 집에 가져오면 방 분위기가 완전히 달라져.",v:"꽃시장 가자! 마음에 드는 꽃 한 다발 사와, 오늘 이 작은 행복 충분히 누려."},
+   en:{n:"Flower Market",tag:"Instant Healing",desc:"Just buy a bunch of flowers you like and bring them home — your whole room transforms.",v:"Go to the flower market! Get a bunch you like. Today deserves this little joy."},
+   ja:{n:"花市場",tag:"癒し系",desc:"気に入った花を一束買って家に帰れば、部屋の雰囲気が全然違う。",v:"花市場へ！自分の好きな花を一束買って、今日はこの小さな幸せを楽しもう。"}},
+  {n:"游泳",e:"🏊",cat:"运动",tag:"全身放松",desc:"在水里待一小时，出来之后整个人都松开了，睡眠质量也会更好。",v:"去游泳！换上泳衣，跳进去，今天要彻底放松。",
+   ko:{n:"수영",tag:"온몸 이완",desc:"물 속에서 한 시간만 있으면 온몸이 풀려, 잠도 훨씬 잘 자.",v:"수영하러 가자! 수영복 입고 뛰어들어, 오늘은 완전히 릴렉스."},
+   en:{n:"Swimming",tag:"Full Body Relaxation",desc:"Spend an hour in the water and you'll come out completely loosened up — sleep quality improves too.",v:"Go swim! Put on your swimsuit and dive in. Today is about total relaxation."},
+   ja:{n:"水泳",tag:"全身リラックス",desc:"水の中で一時間過ごせば、体全体が緩んで、睡眠の質も上がる。",v:"泳ぎに行こう！水着を着て飛び込もう、今日は徹底的にリラックスする日。"}},
+  {n:"密室逃脱",e:"🔐",cat:"社交",tag:"刺激有趣",desc:"和朋友一起解谜，紧张又刺激，出来之后成就感满满。",v:"去玩密室！约几个朋友，挑战一个中等难度的。",
+   ko:{n:"방탈출",tag:"스릴 있고 재밌는",desc:"친구들이랑 같이 미스터리 풀고, 긴장되고 스릴 있어, 탈출하면 성취감 만점.",v:"방탈출 하러 가자! 친구 몇 명 불러서 중간 난이도로 도전해봐."},
+   en:{n:"Escape Room",tag:"Thrilling & Fun",desc:"Solve puzzles with friends — tense, exciting, and the sense of achievement when you escape is unmatched.",v:"Go do an escape room! Gather some friends and try a medium difficulty one."},
+   ja:{n:"脱出ゲーム",tag:"スリルがあって楽しい",desc:"友達と一緒に謎を解いて、緊張してスリリング、脱出した後の達成感は最高。",v:"脱出ゲームへ行こう！友達を誘って、中程度の難易度に挑戦してみよう。"}},
+  {n:"看话剧",e:"🎭",cat:"文艺",tag:"有点小众",desc:"现场表演的感染力是屏幕给不了的，看完总有点东西留在心里。",v:"去看话剧！查一下附近有什么演出，今天要文艺一把。",
+   ko:{n:"연극 관람",tag:"약간 인디스러운",desc:"라이브 공연의 감동은 스크린이 줄 수 없어, 보고 나면 항상 뭔가 마음에 남아.",v:"연극 보러 가자! 근처에 뭐 하는지 알아봐, 오늘은 문화적으로 가봐."},
+   en:{n:"Theater Play",tag:"A Little Underground",desc:"The power of a live performance is something no screen can replicate — something always stays with you.",v:"Go see a play! Check what's showing nearby. Today calls for something cultural."},
+   ja:{n:"舞台観劇",tag:"ちょっとマニアック",desc:"生の演技の感染力はスクリーンでは得られない、見終わった後、必ず何かが心に残る。",v:"舞台を観に行こう！近くの公演を調べて、今日は文化的に行こう。"}},
+  {n:"去动物园",e:"🦁",cat:"亲子",tag:"快乐很纯粹",desc:"看看动物，什么烦恼都暂时消失了，成年人也需要这种简单的快乐。",v:"去动物园！别觉得幼稚，开心最重要。",
+   ko:{n:"동물원",tag:"순수한 행복",desc:"동물 보면 무슨 고민이든 잠깐 사라져, 어른도 이런 단순한 행복이 필요해.",v:"동물원 가자! 유치하다고 생각하지 마, 행복한 게 제일 중요해."},
+   en:{n:"Zoo",tag:"Pure Joy",desc:"Look at animals and every worry temporarily disappears. Adults need this kind of simple happiness too.",v:"Go to the zoo! Don't think it's childish — being happy is what matters."},
+   ja:{n:"動物園",tag:"純粋な楽しさ",desc:"動物を見れば、どんな悩みも一時的に消えてしまう、大人もこんなシンプルな幸せが必要。",v:"動物園へ行こう！幼稚だと思わないで、楽しむことが一番大事。"}},
+  {n:"钓鱼",e:"🎣",cat:"户外",tag:"极致放空",desc:"带上鱼竿，找个水边坐下来，什么都不用想，这就是最高级的放松。",v:"去钓鱼！找个安静的地方，今天要真正放空一次。",
+   ko:{n:"낚시",tag:"극한의 멍때리기",desc:"낚싯대 들고 물가에 앉으면 아무 생각 안 해도 돼, 이게 제일 고급 휴식이야.",v:"낚시 하러 가자! 조용한 곳 찾아서, 오늘은 진짜 멍때리는 시간 가져봐."},
+   en:{n:"Fishing",tag:"Ultimate Zoning Out",desc:"Bring a rod, find a spot by the water, think about nothing — this is the highest form of relaxation.",v:"Go fishing! Find a quiet spot. Today you need to genuinely zone out."},
+   ja:{n:"釣り",tag:"究極のぼーっとタイム",desc:"釣り竿を持って水辺に座れば、何も考えなくていい、これが最高のリラックス。",v:"釣りに行こう！静かな場所を探して、今日は本当にぼーっとする時間を過ごそう。"}},
+  {n:"逛博物馆",e:"🏛️",cat:"文艺",tag:"涨知识",desc:"安静又有内容，逛一圈出来脑子里多了好多东西，整个人充实了。",v:"去博物馆！很多都免费，今天来点有深度的。",
+   ko:{n:"박물관 관람",tag:"지식 쌓기",desc:"조용하면서 내용도 있어, 한 바퀴 돌고 나오면 머릿속에 뭔가 많이 채워진 느낌이야.",v:"박물관 가자! 많은 곳이 무료야, 오늘은 깊이 있는 거 해봐."},
+   en:{n:"Museum Visit",tag:"Learn Something",desc:"Quiet but full of content — walk through and come out with your mind full of new things.",v:"Go to a museum! Many are free. Today calls for something with depth."},
+   ja:{n:"博物館",tag:"知識を増やす",desc:"静かで内容も充実、一周して出てきたら頭の中にたくさんのものが増えた気がする。",v:"博物館へ！多くは無料だし、今日は深みのあることをしよう。"}},
+  {n:"溜冰",e:"⛸️",cat:"运动",tag:"笑着摔跤",desc:"不会没关系，扶着墙也是一种体験，关键是享受那种滑行的感觉。",v:"去溜冰！摔几跤也没关系，今天要笑着玩。",
+   ko:{n:"아이스 스케이팅",tag:"웃으면서 넘어지기",desc:"못 타도 괜찮아, 벽 잡고 타도 그것도 경험이야, 중요한 건 그 미끄러지는 느낌을 즐기는 거야.",v:"스케이트 타러 가자! 몇 번 넘어져도 괜찮아, 오늘은 웃으면서 놀아."},
+   en:{n:"Ice Skating",tag:"Fall Down Laughing",desc:"Doesn't matter if you can't skate — hugging the wall is a valid experience. Just enjoy the gliding.",v:"Go ice skating! Falling a few times is fine — today is about laughing and playing."},
+   ja:{n:"アイススケート",tag:"笑いながら転ぶ",desc:"できなくても大丈夫、壁につかまって滑るのも一つの体験、大切なのはその滑る感覚を楽しむこと。",v:"スケートへ行こう！転んでも大丈夫、今日は笑いながら遊ぼう。"}},
+  {n:"去海边",e:"🏖️",cat:"户外",tag:"彻底放空",desc:"脱掉鞋踩在沙滩上，吹着海风，什么都不用想，就这样待着。",v:"去海边！如果不远的话，今天就走，别等了。",
+   ko:{n:"바닷가",tag:"완전한 멍때리기",desc:"신발 벗고 모래사장 밟으면서 바람 맞으면 아무 생각 안 해도 돼, 그냥 있으면 돼.",v:"바다 가자! 멀지 않으면 오늘 당장 가, 미루지 마."},
+   en:{n:"Beach",tag:"Total Mental Reset",desc:"Take off your shoes on the sand, let the sea breeze hit you — nothing to think about, just be there.",v:"Go to the beach! If it's not far, go today. Don't wait."},
+   ja:{n:"海辺",tag:"徹底的な放空",desc:"靴を脱いで砂浜を歩いて、海風に当たれば、何も考えなくていい、ただそこにいるだけでいい。",v:"海へ行こう！遠くなければ今日行って、待たないで。"}},
+  {n:"室内攀岩",e:"🧗",cat:"运动",tag:"挑战自己",desc:"第一次可能很难，但爬上去那一刻的成就感，会让你上瘾。",v:"去试试室内攀岩！挑战一下自己，今天要做点不一样的事。",
+   ko:{n:"실내 클라이밍",tag:"자신에게 도전",desc:"처음엔 어려울 수 있지만 올라가는 그 순간의 성취감이 중독돼.",v:"실내 클라이밍 해봐! 자신에게 도전하고, 오늘 색다른 걸 해봐."},
+   en:{n:"Indoor Climbing",tag:"Challenge Yourself",desc:"The first time is tough, but the sense of achievement when you reach the top is addictive.",v:"Try indoor climbing! Challenge yourself — do something different today."},
+   ja:{n:"室内クライミング",tag:"自分への挑戦",desc:"最初は難しいかもしれないが、登りきった瞬間の達成感はクセになる。",v:"室内クライミングを試してみよう！自分に挑戦して、今日は違うことをしよう。"}},
+  {n:"逛集市",e:"🛍️",cat:"社交",tag:"烟火气",desc:"文创市集或者跳蚤市场，随便逛逛，总能找到让你心动的小东西。",v:"去逛集市！带点现金，说不定有惊喜。",
+   ko:{n:"시장 구경",tag:"활기찬 분위기",desc:"문화창작 시장이나 벼룩시장, 그냥 돌아다니다 보면 마음에 드는 작은 것들을 찾게 돼.",v:"시장 구경 가자! 현금 좀 가져가, 혹시 뭔가 좋은 게 있을 수도 있어."},
+   en:{n:"Market / Flea Market",tag:"Street Atmosphere",desc:"Creative markets or flea markets — just wander around and you'll always find something that catches your eye.",v:"Go browse a market! Bring some cash — you might find a surprise."},
+   ja:{n:"マーケット",tag:"活気ある雰囲気",desc:"クリエイティブマーケットやフリーマーケット、ふらっと歩いているだけで心ときめく小物が見つかる。",v:"マーケットへ行こう！現金を少し持って、何か驚きがあるかもしれない。"}},
+  {n:"打保龄球",e:"🎳",cat:"社交",tag:"全龄段友好",desc:"不需要太高技巧，全中或者全歪都很好笑，朋友聚会超合适。",v:"去打保龄球！今晚要笑着玩，结果不重要。",
+   ko:{n:"볼링",tag:"남녀노소 다 같이",desc:"기술 없어도 돼, 다 맞히든 다 빗나가든 다 웃기잖아, 친구 모임에 최고야.",v:"볼링 치러 가자! 오늘 밤은 웃으면서 놀아, 결과는 중요하지 않아."},
+   en:{n:"Bowling",tag:"All Ages Welcome",desc:"No skill needed — whether you get a strike or gutter ball, it's all funny. Perfect for friend gatherings.",v:"Go bowling! Tonight is about having fun, results don't matter."},
+   ja:{n:"ボーリング",tag:"年齢問わず楽しい",desc:"技術がなくてもいい、全部当たっても全部外れても面白い、友達の集まりに最適。",v:"ボーリングへ行こう！今夜は笑いながら遊ぼう、結果は関係ない。"}},
+  {n:"看星星",e:"🌌",cat:"户外",tag:"浪漫治愈",desc:"找个光污染少的地方躺下来，抬头看星空，突然觉得烦恼真的很小。",v:"今晚去郊外看星星！带条毯子，叫上想陪的人。",
+   ko:{n:"별 보기",tag:"낭만 치유",desc:"빛 공해 없는 곳 찾아서 누워서 별 보면 고민이 정말 별거 아니구나 싶어.",v:"오늘 밤 교외에 별 보러 가자! 담요 가져가고 같이 있고 싶은 사람 불러."},
+   en:{n:"Stargazing",tag:"Romantic & Healing",desc:"Find somewhere with little light pollution, lie down, look up — suddenly your worries feel very small.",v:"Go stargazing tonight! Bring a blanket and invite someone you want by your side."},
+   ja:{n:"星を見る",tag:"ロマンチックで癒し",desc:"光害の少ない場所を探して横になって星空を見ると、悩みが本当に小さく感じられる。",v:"今夜は郊外に星を見に行こう！毛布を持って、一緒にいたい人を誘おう。"}},
+  {n:"健身房",e:"💪",cat:"运动",tag:"一个人的战场",desc:"戴上耳机，出一身汗，所有坏情绪都会被代谢掉，保证有效。",v:"去健身房！换上运动装，今天要把坏情绪练掉。",
+   ko:{n:"헬스장",tag:"혼자만의 전쟁터",desc:"이어폰 끼고 땀 흘리면 나쁜 감정이 다 빠져나가, 효과 보장.",v:"헬스장 가자! 운동복 입고, 오늘 나쁜 감정 다 운동으로 없애버려."},
+   en:{n:"Gym",tag:"Solo Battleground",desc:"Headphones in, sweat it out — all the bad emotions get metabolized away. Guaranteed to work.",v:"Go to the gym! Put on your workout clothes and exercise away every bad feeling."},
+   ja:{n:"ジム",tag:"ひとりの戦場",desc:"イヤホンをつけて汗をかけば、すべての悪い感情が代謝されてなくなる、効果保証。",v:"ジムへ行こう！スポーツウェアを着て、今日は悪い感情を運動で追い出そう。"}},
+  {n:"去图书馆",e:"📖",cat:"一个人",tag:"安静专注",desc:"比咖啡馆更安静，比家里更专注，借几本书或者就坐着，都很好。",v:"去图书馆！今天要给自己一段彻底安静的时间。",
+   ko:{n:"도서관",tag:"조용하고 집중적인",desc:"카페보다 더 조용하고 집에서보다 더 집중돼, 책 몇 권 빌리거나 그냥 앉아 있어도 좋아.",v:"도서관 가자! 오늘은 완전히 조용한 시간을 스스로에게 줘."},
+   en:{n:"Library",tag:"Quiet & Focused",desc:"Quieter than a café, more focused than home — borrow a few books or just sit there. Both are great.",v:"Go to the library! Today give yourself a stretch of completely quiet time."},
+   ja:{n:"図書館",tag:"静かで集中できる",desc:"カフェより静かで、家より集中できる、本を数冊借りるか座っているだけでもいい。",v:"図書館へ行こう！今日は自分に完全に静かな時間を与えよう。"}},
+  {n:"飞盘",e:"🥏",cat:"运动",tag:"时髦又好玩",desc:"找片草地，几个人扔来扔去，又运动又社交，现在很流行。",v:"去玩飞盘！约几个朋友，找片草地，今天要动起来。",
+   ko:{n:"프리즈비",tag:"트렌디하고 재밌는",desc:"풀밭 찾아서 몇 명이서 던지고 받고, 운동도 되고 사교도 되고, 요즘 엄청 유행해.",v:"프리즈비 하러 가자! 친구 몇 명 불러서 풀밭 찾아서, 오늘은 몸 좀 움직여."},
+   en:{n:"Frisbee",tag:"Trendy & Fun",desc:"Find a field, throw it around with a few people — exercise and socializing at once. Very in right now.",v:"Go play frisbee! Call some friends, find a field, and get moving today."},
+   ja:{n:"フリスビー",tag:"おしゃれで楽しい",desc:"草原を見つけて数人でキャッチしあって、運動も社交もできる、今流行っている。",v:"フリスビーをやりに行こう！友達を誘って草原を見つけて、今日は体を動かそう。"}},
+  {n:"陶艺体验",e:"🏺",cat:"文艺",tag:"解压又有趣",desc:"双手捏着泥巴，专注在做一件东西，所有杂念都会消失。",v:"去试陶艺！做一个属于自己的杯子，今天要创作点什么。",
+   ko:{n:"도예 체험",tag:"스트레스 해소 + 재미",desc:"두 손으로 흙 빚으면서 뭔가 만드는 데 집중하면 온갖 잡념이 사라져.",v:"도예 해봐! 나만의 컵 만들고, 오늘은 뭔가 창작해봐."},
+   en:{n:"Pottery",tag:"Stress Relief + Fun",desc:"Hands in clay, focused on making something — all distracting thoughts just disappear.",v:"Try pottery! Make your own cup — today is for creating something."},
+   ja:{n:"陶芸体験",tag:"ストレス解消＋楽しい",desc:"両手で粘土を捏ねながら何かを作ることに集中すれば、雑念がすべて消えていく。",v:"陶芸を試してみよう！自分だけのカップを作って、今日は何かを創作しよう。"}},
+];
+
+// ---- Watch Data ----
+const watches = [
+  // 电影
+  {n:"肖申克的救赎",e:"🏛️",cat:"电影",tag:"人生必看",
+   desc:"讲的是自由和希望，无论看几遍都还是会被震撼到。影史顶级之作，没看过是遗憾。",
+   v:"这部不看会后悔，今晚就安排上。",
+   en:{n:"The Shawshank Redemption",tag:"All-time Classic",desc:"A story of freedom and hope that never gets old. One of the greatest films ever made.",v:"You'll regret not watching this. Put it on tonight."},
+   ja:{n:"ショーシャンクの空に",tag:"人生必見",desc:"自由と希望の物語、何度見ても心を打たれる。映画史に残る傑作。",v:"見ないと後悔する一本、今夜必ず。"},
+   ko:{n:"쇼생크 탈출",tag:"인생 필수 영화",desc:"자유와 희망의 이야기, 몇 번을 봐도 감동적이야. 영화사에 남을 걸작.",v:"안 보면 후회해, 오늘 밤 바로 봐."}},
+  {n:"星际穿越",e:"🚀",cat:"电影",tag:"烧脑神作",
+   desc:"物理学加情感，宇宙和父女情同时戳你，看完整个人都会安静好一会儿。",
+   v:"备好零食，沉浸两个多小时，今晚值了。",
+   en:{n:"Interstellar",tag:"Mind-Bending Masterpiece",desc:"Physics and emotion collide — the cosmos and a father-daughter bond hit you at once. You'll need quiet time after.",v:"Grab snacks, sink in for two hours. Tonight is worth it."},
+   ja:{n:"インターステラー",tag:"頭を使う傑作",desc:"物理学と感情、宇宙と父娘の絆が同時に刺さる。見終わった後、しばらく静かになる。",v:"おやつを用意して、2時間以上没頭しよう、今夜はそれだけの価値がある。"},
+   ko:{n:"인터스텔라",tag:"두뇌 풀가동 명작",desc:"물리학과 감정, 우주와 부녀 사이의 정이 동시에 찔러. 보고 나면 한참 조용해져.",v:"간식 챙기고 두 시간 넘게 몰입해봐, 오늘 밤 그럴 가치 있어."}},
+  {n:"寄生虫",e:"🏠",cat:"电影",tag:"社会讽刺",
+   desc:"前半段你以为是喜剧，后半段你才知道它有多狠。奉俊昊，奥斯卡最佳影片。",
+   v:"不剧透，直接看，保证你有话说。",
+   en:{n:"Parasite",tag:"Social Satire",desc:"The first half feels like a comedy — the second half shows you how brutal it really is. Oscar Best Picture by Bong Joon-ho.",v:"No spoilers, just watch. Guaranteed you'll have things to say."},
+   ja:{n:"パラサイト 半地下の家族",tag:"社会風刺",desc:"前半はコメディに見えるが、後半でどれだけ鋭いかがわかる。ポン・ジュノ、アカデミー賞最優秀作品賞。",v:"ネタバレなし、ただ見て、絶対に語りたくなる。"},
+   ko:{n:"기생충",tag:"사회 풍자",desc:"전반은 코미디인 줄 알았다가, 후반에 가면 얼마나 날카로운지 알게 돼. 봉준호, 아카데미 작품상.",v:"스포 없이 바로 봐, 할 말 생기는 거 보장해."}},
+  {n:"泰坦尼克号",e:"🚢",cat:"电影",tag:"经典爱情",
+   desc:"不管看过多少次，那个门板的问题永远争不完。反正每次都会哭。",
+   v:"今晚哭一场没关系，经典就该反复看。",
+   en:{n:"Titanic",tag:"Timeless Romance",desc:"No matter how many times you've seen it, the door debate never ends. And you'll cry every time.",v:"It's okay to cry tonight. Classics are meant to be rewatched."},
+   ja:{n:"タイタニック",tag:"永遠のロマンス",desc:"何度見ても、あのドアの問題は永遠に議論になる。どうせ毎回泣く。",v:"今夜泣いてもいい、名作は何度でも見るべき。"},
+   ko:{n:"타이타닉",tag:"불멸의 로맨스",desc:"몇 번을 봐도 그 문짝 논란은 끝이 없어. 어차피 볼 때마다 울어.",v:"오늘 밤 울어도 괜찮아, 명작은 반복해서 봐야지."}},
+  {n:"千与千寻",e:"🏮",cat:"电影",tag:"宫崎骏",
+   desc:"长大后再看，感触完全不一样。每一帧都是名画，每一个细节都有含义。",
+   v:"今晚来一部宫崎骏，灵魂充个电。",
+   en:{n:"Spirited Away",tag:"Miyazaki",desc:"Watching as an adult hits completely differently. Every frame is a painting, every detail carries meaning.",v:"A Miyazaki tonight. Let it recharge your soul."},
+   ja:{n:"千と千尋の神隠し",tag:"宮崎駿",desc:"大人になって見ると感じ方が全然違う。一コマ一コマが名画で、すべての細部に意味がある。",v:"今夜は宮崎駿で、魂を充電しよう。"},
+   ko:{n:"센과 치히로의 행방불명",tag:"미야자키 하야오",desc:"어른이 돼서 보면 감동이 완전히 달라. 모든 장면이 명화고, 모든 디테일에 의미가 있어.",v:"오늘 밤 미야자키 작품 하나, 영혼 충전하자."}},
+  {n:"阿甘正传",e:"🏃",cat:"电影",tag:"励志温情",
+   desc:"一个\"笨人\"的人生，比绝大多数聪明人活得更精彩、更纯粹。看完想好好活着。",
+   v:"看完你会想出门跑步，或者至少想好好活着。",
+   en:{n:"Forrest Gump",tag:"Inspiring & Heartfelt",desc:"A \"simple\" man's life, lived more brilliantly and purely than most smart people. Makes you want to live well.",v:"You'll want to go for a run after, or at least want to live better."},
+   ja:{n:"フォレスト・ガンプ",tag:"感動のヒューマンドラマ",desc:"「鈍い」人の人生が、大多数の賢い人より輝いていて純粋だ。見終わったらちゃんと生きたくなる。",v:"見終わったら走りに行きたくなる、少なくともちゃんと生きたくなる。"},
+   ko:{n:"포레스트 검프",tag:"감동 명작",desc:"'멍청한' 사람의 인생이 대부분의 똑똑한 사람보다 훨씬 빛나고 순수해. 보고 나면 잘 살고 싶어져.",v:"보고 나서 달리고 싶어지거나, 적어도 잘 살고 싶어져."}},
+  {n:"头脑特工队",e:"🎭",cat:"电影",tag:"不止是动画",
+   desc:"皮克斯把情绪拟人化，看完你会更理解自己为什么会难过，适合所有年龄。",
+   v:"比你想的有深度，今晚就看这个。",
+   en:{n:"Inside Out",tag:"More Than a Cartoon",desc:"Pixar personifies emotions — you'll understand yourself better after. Works for every age.",v:"Deeper than you think. Watch this tonight."},
+   ja:{n:"インサイド・ヘッド",tag:"アニメを超えた作品",desc:"ピクサーが感情を擬人化した。見終わると、なぜ自分が悲しくなるかがよくわかる。全年齢対象。",v:"思ったより深い、今夜これを見よう。"},
+   ko:{n:"인사이드 아웃",tag:"단순한 애니가 아냐",desc:"픽사가 감정을 의인화했어. 보고 나면 자기 자신을 더 이해하게 돼. 모든 연령대에 맞아.",v:"생각보다 깊어, 오늘 밤 이걸 봐."}},
+  {n:"搏击俱乐部",e:"👊",cat:"电影",tag:"颠覆三观",
+   desc:"讲消费主义、身份认同，结尾会让你重头再想一遍整部片。极度不适合剧透。",
+   v:"看完可能要发会儿呆，但值得。",
+   en:{n:"Fight Club",tag:"Mind-Shattering",desc:"Consumerism, identity, and an ending that makes you rethink the whole film. Do not spoil this one.",v:"You might stare at the wall after. Worth it."},
+   ja:{n:"ファイト・クラブ",tag:"価値観を壊す",desc:"消費主義とアイデンティティについて、結末で最初から見直したくなる。絶対にネタバレ禁止。",v:"見終わったらしばらくぼーっとするかも、でも価値がある。"},
+   ko:{n:"파이트 클럽",tag:"가치관 붕괴",desc:"소비주의, 정체성, 그리고 결말은 처음부터 다시 생각하게 만들어. 스포 절대 금지.",v:"보고 나서 멍할 수 있어, 그래도 가치 있어."}},
+  {n:"这个杀手不太冷",e:"🌹",cat:"电影",tag:"经典cult",
+   desc:"马蒂尔达和里昂的故事，每个人对它的解读都不一样，但都说这部改变了他们。",
+   v:"今晚来部经典，这部不会让你失望。",
+   en:{n:"Léon: The Professional",tag:"Cult Classic",desc:"Mathilda and Léon's story — everyone interprets it differently, but everyone says it changed them.",v:"A classic tonight. This one won't disappoint."},
+   ja:{n:"レオン",tag:"カルトクラシック",desc:"マチルダとレオンの物語、誰もが違う解釈をするが、誰もがこれに変えられたと言う。",v:"今夜は名作を、これは失望させない。"},
+   ko:{n:"레옹",tag:"컬트 클래식",desc:"마틸다와 레옹의 이야기, 사람마다 해석이 달라도 모두 이 영화가 자신을 바꿨다고 해.",v:"오늘 밤 클래식 하나, 이 영화는 실망 안 시켜."}},
+  {n:"盗梦空间",e:"🌀",cat:"电影",tag:"梦中梦",
+   desc:"诺兰把梦境做成了工程学，每看一遍都觉得自己理解了，又好像没理解。",
+   v:"今晚烧脑一次，这部看完绝对有得聊。",
+   en:{n:"Inception",tag:"Dream Within a Dream",desc:"Nolan engineered dreams. Every rewatch feels like you finally get it — and then you're not sure.",v:"Go deep tonight. You'll have plenty to talk about after."},
+   ja:{n:"インセプション",tag:"夢の中の夢",desc:"ノーランが夢を工学にした。見るたびに理解できた気がして、また違う気もする。",v:"今夜は頭を使って、見終わったら絶対に話したくなる。"},
+   ko:{n:"인셉션",tag:"꿈 속의 꿈",desc:"놀란이 꿈을 공학으로 만들었어. 볼 때마다 이해한 것 같다가도 또 모르겠어.",v:"오늘 밤 두뇌 풀가동, 보고 나면 할 말이 넘쳐."}},
+  // 电视剧
+  {n:"绝命毒师",e:"🧪",cat:"电视剧",tag:"神剧之神",
+   desc:"一个化学老师如何一步步变成毒枭，每一集都让你停不下来。五季毫无注水。",
+   v:"如果你还没看，今晚开始，不要犹豫。",
+   en:{n:"Breaking Bad",tag:"Greatest Show Ever",desc:"A chemistry teacher's gradual transformation into a drug lord — every episode pulls you forward. Five seasons, zero filler.",v:"Haven't seen it yet? Start tonight. No hesitation."},
+   ja:{n:"ブレイキング・バッド",tag:"神ドラマの神",desc:"化学教師がいかにして麻薬王へと変貌するか、毎話止まれない。5シーズン、無駄なシーンなし。",v:"まだ見ていないなら今夜から、迷わずに。"},
+   ko:{n:"브레이킹 배드",tag:"드라마 중의 드라마",desc:"화학 선생이 어떻게 마약왕이 되는지, 매 화 멈출 수가 없어. 다섯 시즌 내내 군더더기 없어.",v:"아직 안 봤다면 오늘 밤 시작해, 망설이지 마."}},
+  {n:"权力的游戏",e:"⚔️",cat:"电视剧",tag:"史诗大剧",
+   desc:"前七季是神话，打打杀杀中间还有大量政治阴谋。权力游戏，人人都在玩。",
+   v:"看到第三集你就停不下来了，冲吧。",
+   en:{n:"Game of Thrones",tag:"Epic Drama",desc:"The first seven seasons are legendary — battles wrapped in political scheming. The game of thrones is played by everyone.",v:"By episode three you won't be able to stop. Go for it."},
+   ja:{n:"ゲーム・オブ・スローンズ",tag:"史詩的大作",desc:"最初の7シーズンは神話的、戦闘の裏に大量の政治陰謀がある。権力のゲーム、誰もが参加している。",v:"第3話まで見たら止まれなくなる、いくぞ。"},
+   ko:{n:"왕좌의 게임",tag:"대서사 드라마",desc:"처음 7시즌은 전설이야, 싸움 사이사이에 정치 음모가 가득해. 권력 게임, 모두가 하고 있어.",v:"3화까지 보면 멈출 수 없어, 고고."}},
+  {n:"请回答1988",e:"🏡",cat:"电视剧",tag:"温暖治愈",
+   desc:"一条胡同里几家人的故事，岁月感和烟火气同时扑面而来，哭着看完的那种。",
+   v:"今晚来点温暖的，这部不会让你失望。",
+   en:{n:"Reply 1988",tag:"Warm & Healing",desc:"Families in a single alley — nostalgia and the warmth of everyday life hit you at once. You'll cry.",v:"Something warm tonight. This one won't let you down."},
+   ja:{n:"応答せよ1988",tag:"心温まる癒し",desc:"一本の路地に暮らすいくつかの家族の物語、時代の感覚と生活の温もりが一度に押し寄せてくる、泣きながら見終わる。",v:"今夜は温かいものを、このドラマは失望させない。"},
+   ko:{n:"응답하라 1988",tag:"따뜻하고 힐링되는",desc:"골목 하나에 사는 여러 가족의 이야기, 세월감과 사람 사는 냄새가 동시에 밀려와. 울면서 보게 돼.",v:"오늘 밤 따뜻한 거 하나, 이 드라마 실망 안 시켜."}},
+  {n:"甄嬛传",e:"👸",cat:"电视剧",tag:"宫斗神作",
+   desc:"不管看几遍，台词和细节都能挖出新东西，研究人性的必看教材。",
+   v:"甄嬛传永远可以重刷，今晚不亏。",
+   en:{n:"Empresses in the Palace",tag:"Palace Drama Masterpiece",desc:"No matter how many times you rewatch, the dialogue and details always reveal something new. Essential for understanding human nature.",v:"Always worth a rewatch. Tonight won't disappoint."},
+   ja:{n:"宮廷の諍い女",tag:"宮廷ドラマの傑作",desc:"何度見ても、台詞と細部に新しい発見がある。人間性を研究するための必見の作品。",v:"宮廷の諍い女はいつでも再視聴できる、今夜も損はしない。"},
+   ko:{n:"견환전",tag:"궁중 드라마 걸작",desc:"몇 번을 봐도 대사와 디테일에서 새로운 걸 발견해. 인간 본성 연구 필수 교재.",v:"견환전은 언제든 다시 봐도 돼, 오늘 밤 안 아까워."}},
+  {n:"黑镜",e:"📱",cat:"电视剧",tag:"科幻惊悚",
+   desc:"每集独立成篇，讲科技对人的异化，看完会让你放下手机盯着天花板。",
+   v:"随机开一集，保证看完有话说。",
+   en:{n:"Black Mirror",tag:"Sci-Fi Thriller",desc:"Each episode stands alone, exploring technology's alienating effect on people. You'll put your phone down and stare at the ceiling.",v:"Pick a random episode. Guaranteed you'll have things to say."},
+   ja:{n:"ブラック・ミラー",tag:"SFスリラー",desc:"各話が独立していて、テクノロジーによる人間疎外を描く。見終わるとスマホを置いて天井を見つめたくなる。",v:"ランダムに一話を開けて、見終わったら絶対に語りたくなる。"},
+   ko:{n:"블랙 미러",tag:"SF 스릴러",desc:"매 화 독립적으로, 기술이 인간을 소외시키는 이야기야. 보고 나면 핸드폰 내려놓고 천장 바라보게 돼.",v:"아무 에피소드나 골라봐, 할 말 생기는 거 보장해."}},
+  {n:"白夜追凶",e:"🔦",cat:"电视剧",tag:"国产神剧",
+   desc:"双胞胎兄弟、悬疑推理，节奏飞快不拖沓，国产剧天花板之一，真的值得。",
+   v:"今晚来部国产好剧，这个绝对不踩雷。",
+   en:{n:"Day and Night",tag:"Domestic Masterpiece",desc:"Twin brothers, mystery and deduction — fast-paced with no filler. One of the best Chinese dramas ever made.",v:"A great Chinese drama tonight. Absolutely can't go wrong."},
+   ja:{n:"白夜追凶",tag:"国内ドラマの傑作",desc:"双子の兄弟、サスペンス推理、テンポが速くてダレない、国内ドラマの天井の一つ、本当に価値がある。",v:"今夜は国内の良いドラマを、これは絶対に外れない。"},
+   ko:{n:"백야추흉",tag:"국산 드라마 명작",desc:"쌍둥이 형제, 미스터리 추리, 빠른 전개에 군더더기 없어. 중국 드라마 최고작 중 하나야, 진짜 볼 만해.",v:"오늘 밤 좋은 드라마 하나, 이건 절대 실망 안 해."}},
+  {n:"我的天才女友",e:"📚",cat:"电视剧",tag:"女性成长",
+   desc:"那不勒斯四部曲改编，两个女孩的一生，阶级、婚姻、才华与友谊，密度极高。",
+   v:"今晚来点有厚度的，这部值得慢慢看。",
+   en:{n:"My Brilliant Friend",tag:"Female Coming-of-Age",desc:"Based on the Neapolitan Quartet — two girls' whole lives: class, marriage, talent and friendship, packed with depth.",v:"Something substantial tonight. This one deserves to be savored slowly."},
+   ja:{n:"マイ・ブリリアント・フレンド",tag:"女性の成長",desc:"ナポリ4部作の映像化、2人の少女の一生、階級・結婚・才能と友情、密度が極めて高い。",v:"今夜は深みのあるものを、このドラマはじっくり見る価値がある。"},
+   ko:{n:"나의 찬란한 친구",tag:"여성 성장 드라마",desc:"나폴리 4부작 원작, 두 소녀의 일생, 계급·결혼·재능과 우정, 밀도가 엄청 높아.",v:"오늘 밤 깊이 있는 거 하나, 이 드라마 천천히 볼 가치 있어."}},
+  {n:"爱、死亡和机器人",e:"🤖",cat:"电视剧",tag:"短篇神作",
+   desc:"每集十几分钟，风格各异，有的搞笑，有的恐怖，有的直接让你沉默三分钟。",
+   v:"时间不多？随机开一集，每集都是惊喜。",
+   en:{n:"Love, Death & Robots",tag:"Short Film Masterpiece",desc:"Each episode is just minutes long, wildly different in style — some funny, some terrifying, some leave you silent for three minutes.",v:"Short on time? Pick a random episode. Every one is a surprise."},
+   ja:{n:"ラブ、デス＆ロボット",tag:"短編の傑作",desc:"各話十数分、スタイルはバラバラで、笑えるものもあれば怖いものもあり、直接3分間黙り込ませるものもある。",v:"時間がない？ランダムに一話を開けて、どれも驚きがある。"},
+   ko:{n:"러브, 데스 + 로봇",tag:"단편 걸작",desc:"매 화 십여 분, 스타일이 제각각이야. 웃기기도 하고 무섭기도 하고, 어떤 건 3분간 말문이 막혀.",v:"시간 없어? 아무 에피나 골라봐, 매 화가 다 놀라움이야."}},
+  // 动漫
+  {n:"进击的巨人",e:"⚔️",cat:"动漫",tag:"震撼人心",
+   desc:"从热血少年漫到政治战争史诗，结局至今争议不断，但过程绝对值得。",
+   v:"今晚进击！看完你会理解为什么那么多人破防。",
+   en:{n:"Attack on Titan",tag:"Emotionally Shattering",desc:"From shonen action to political war epic — the ending is still debated, but the journey is absolutely worth it.",v:"Attack tonight! You'll understand why so many people break down watching this."},
+   ja:{n:"進撃の巨人",tag:"魂を揺さぶる",desc:"熱血少年漫画から政治戦争叙事詩へ、結末は今でも議論されているが、その過程は絶対に価値がある。",v:"今夜は進撃！見終わったら、あれだけ多くの人が心を揺さぶられた理由がわかる。"},
+   ko:{n:"진격의 거인",tag:"가슴 울리는",desc:"열혈 소년 만화에서 정치 전쟁 서사시까지, 결말은 아직도 논란이지만 그 과정은 절대 가치 있어.",v:"오늘 밤 진격! 보고 나면 왜 그렇게 많은 사람이 무너졌는지 알게 돼."}},
+  {n:"鬼灭之刃",e:"🗡️",cat:"动漫",tag:"热血燃爽",
+   desc:"打斗动画做到了极致，煤屋哭戏至今无人超越，剧场版更是封神级别。",
+   v:"看个热血的，今晚选鬼灭！",
+   en:{n:"Demon Slayer",tag:"Blazing Action",desc:"Combat animation at its absolute peak. The Mugen Train cry scene is unmatched, and the movie is legendary.",v:"Want something fiery? Demon Slayer tonight!"},
+   ja:{n:"鬼滅の刃",tag:"熱血燃え上がる",desc:"戦闘アニメは極限まで達し、汽車のシーンは今でも誰にも超えられず、劇場版は神のレベル。",v:"熱いのが見たい、今夜は鬼滅！"},
+   ko:{n:"귀멸의 칼날",tag:"열혈 끓어오르는",desc:"전투 애니메이션의 극한, 무한열차 우는 장면은 아직도 넘사벽이고 극장판은 전설 그 자체야.",v:"열혈 보고 싶어? 오늘 밤 귀멸의 칼날!"}},
+  {n:"命运石之门",e:"⏰",cat:"动漫",tag:"烧脑神作",
+   desc:"时间旅行题材，前半段慢慢铺垫，后半段节奏炸裂。细节多得你每集都想倒回去。",
+   v:"慢慢看，越到后面越停不下来。",
+   en:{n:"Steins;Gate",tag:"Mind-Bending Masterpiece",desc:"Time travel — slow buildup in the first half, explosive pacing in the second. So many details you'll want to rewind every episode.",v:"Take it slow. The further in you get, the harder it is to stop."},
+   ja:{n:"シュタインズ・ゲート",tag:"頭を使う傑作",desc:"時間旅行テーマ、前半はゆっくり伏線、後半はテンポが爆発する。細部が多くて毎話巻き戻したくなる。",v:"ゆっくり見て、後半になればなるほど止まれなくなる。"},
+   ko:{n:"슈타인즈 게이트",tag:"두뇌 풀가동 명작",desc:"시간 여행 소재, 전반부는 천천히 복선 깔고, 후반부는 속도가 폭발해. 디테일이 많아서 매 화 되감고 싶어.",v:"천천히 봐, 뒤로 갈수록 멈출 수 없어."}},
+  {n:"灌篮高手",e:"🏀",cat:"动漫",tag:"经典永恒",
+   desc:"不管你打不打篮球，这部漫画都能让你热血沸腾。电影版重新燃了所有人。",
+   v:"今晚来部热血的，灌篮高手永不过时！",
+   en:{n:"Slam Dunk",tag:"Timeless Classic",desc:"Whether you play basketball or not, this series gets your blood pumping. The movie reignited everyone all over again.",v:"Something blazing tonight — Slam Dunk never gets old!"},
+   ja:{n:"スラムダンク",tag:"永遠のクラシック",desc:"バスケをやっていてもいなくても、このアニメは血を沸かせてくれる。映画版でまた全員が燃えた。",v:"今夜は熱いやつを、スラムダンクは色あせない！"},
+   ko:{n:"슬램덩크",tag:"영원한 고전",desc:"농구를 하든 안 하든 이 작품은 피를 끓게 만들어. 극장판으로 또 모두가 불탔어.",v:"오늘 밤 열혈 하나, 슬램덩크는 영원해!"}},
+  {n:"你的名字",e:"🌠",cat:"动漫",tag:"浪漫治愈",
+   desc:"新海诚的光影和音乐加上这个剧情，直接给人打趴。看完脑子里只剩那几首歌。",
+   v:"今晚来点浪漫的，你的名字，刚刚好。",
+   en:{n:"Your Name",tag:"Romantic & Healing",desc:"Makoto Shinkai's light, music and story hit you all at once. Afterward, all that's left in your head are those songs.",v:"Something romantic tonight — Your Name is just right."},
+   ja:{n:"君の名は。",tag:"ロマンチックで癒し",desc:"新海誠の光と影と音楽とストーリーが重なって、直接打ちのめされる。見終わったら頭の中にあの曲しか残らない。",v:"今夜はロマンチックなものを、君の名は、ちょうどいい。"},
+   ko:{n:"너의 이름은",tag:"낭만 치유",desc:"신카이 마코토의 빛과 음악과 이 스토리가 합쳐지면 그냥 쓰러져. 보고 나면 머릿속에 그 노래들만 남아.",v:"오늘 밤 낭만적인 거 하나, 너의 이름은, 딱 좋아."}},
+  {n:"海贼王",e:"☠️",cat:"动漫",tag:"热血冒险",
+   desc:"1000集的旅程，但它的情感密度和世界观真的无出其右。伙伴、梦想、自由全都有。",
+   v:"随便从你喜欢的篇章开始，今晚出海！",
+   en:{n:"One Piece",tag:"Epic Adventure",desc:"A 1000-episode journey, but the emotional depth and world-building are unrivaled. Nakama, dreams, freedom — it's all there.",v:"Start from your favorite arc and set sail tonight!"},
+   ja:{n:"ワンピース",tag:"熱血冒険",desc:"1000話の旅だが、その感情密度と世界観は他の追随を許さない。仲間、夢、自由、すべてがある。",v:"好きな編から始めて、今夜出港！"},
+   ko:{n:"원피스",tag:"열혈 모험",desc:"1000화 여정이지만 그 감정 밀도와 세계관은 따라올 수 없어. 동료, 꿈, 자유가 다 있어.",v:"좋아하는 편에서 시작해서 오늘 밤 출항!"}},
+  {n:"EVA新世纪福音战士",e:"🤖",cat:"动漫",tag:"神作封神",
+   desc:"表面是机甲热血，内核是人类补完和存在主义焦虑，看完可能需要一点时间消化。",
+   v:"今晚挑战一下神作，看完你会懂为什么大家说这部改变了他们。",
+   en:{n:"Neon Genesis Evangelion",tag:"Legendary Masterpiece",desc:"On the surface it's mecha action; underneath it's existential anxiety and human completion. Takes time to fully digest.",v:"Challenge a legendary work tonight. After watching, you'll understand why everyone says it changed them."},
+   ja:{n:"新世紀エヴァンゲリオン",tag:"神作中の神作",desc:"表面はロボット熱血アニメ、核心は人類補完と実存主義的不安、見終わった後しばらく消化が必要かもしれない。",v:"今夜は神作に挑戦、見終わったらなぜみんなこれに変えられたと言うかがわかる。"},
+   ko:{n:"신세기 에반게리온",tag:"전설 중의 전설",desc:"겉으로는 로봇 열혈이지만 내면은 인류보완과 실존주의적 불안이야. 소화하는 데 시간이 좀 걸릴 수 있어.",v:"오늘 밤 전설 작품에 도전해봐, 보고 나면 왜 다들 이 작품이 자신을 바꿨다고 하는지 알게 돼."}},
+  // 综艺
+  {n:"向往的生活",e:"🌾",cat:"综艺",tag:"慢综艺",
+   desc:"看嘉宾下田喂鸡做饭，治愈系满分，心里烦的时候最适合看这个。",
+   v:"今晚放松一下，不用动脑，看向往的生活。",
+   en:{n:"Back to Field",tag:"Slow Life Show",desc:"Watch guests tend fields, feed chickens and cook — full marks for healing. Perfect when your mind is cluttered.",v:"Relax tonight, no thinking required. Watch Back to Field."},
+   ja:{n:"向往的生活",tag:"スローバラエティ",desc:"ゲストが田んぼで作業して鶏に餌をやって料理するのを見て、癒し系満点、心がざわついている時に一番向いている。",v:"今夜はリラックスして、頭を使わずに向往的生活を見よう。"},
+   ko:{n:"그리운 삶",tag:"느린 예능",desc:"게스트들이 밭 일하고 닭 먹이 주고 요리하는 거 보면 힐링 만점이야, 마음이 복잡할 때 딱 맞아.",v:"오늘 밤 릴렉스, 머리 쓸 필요 없이 그냥 봐."}},
+  {n:"乘风破浪",e:"🌊",cat:"综艺",tag:"女团热血",
+   desc:"一群姐姐们的故事，不是单纯选秀，有能力有态度有笑有泪，看得人很燃。",
+   v:"来点热血的综艺！乘风破浪，姐姐们太能打了。",
+   en:{n:"Sisters Who Make Waves",tag:"Girl Group Fire",desc:"Not just a talent show — these women bring skill, attitude, laughter and tears. Genuinely inspiring.",v:"Some fiery variety! The sisters are absolutely unstoppable."},
+   ja:{n:"乘风破浪的姐姐",tag:"女性グループ熱血",desc:"姉たちの物語、ただのオーディションではなく、実力あり、態度あり、笑いあり、涙あり、見ていて燃える。",v:"熱いバラエティを！姉たち、本当に強すぎる。"},
+   ko:{n:"언니들이 뭉쳤다",tag:"걸그룹 열혈",desc:"언니들의 이야기, 단순 오디션이 아니야. 실력·태도·웃음·눈물이 다 있어, 보면 엄청 불타오르게 돼.",v:"열혈 예능 하나! 언니들 너무 강해."}},
+  {n:"极限挑战",e:"🎯",cat:"综艺",tag:"花式搞笑",
+   desc:"黄磊孙红雷等一帮人瞎搞，但每期都有策划和人情冷暖在里面，笑完会有点感触。",
+   v:"需要笑一笑？极限挑战安排上。",
+   en:{n:"Go Fighting!",tag:"Wild Comedy",desc:"Huang Lei, Sun Honglei and crew mess around — but every episode has heart underneath the chaos. You'll laugh and then feel something.",v:"Need a laugh? Go Fighting is the answer."},
+   ja:{n:"极限挑战",tag:"バラエティコメディ",desc:"黄磊・孫紅雷たちがはちゃめちゃにやっているが、毎回企画と人情の温もりが入っていて、笑った後に少し感じるものがある。",v:"笑いたい？极限挑战をどうぞ。"},
+   ko:{n:"익스트림 챌린지",tag:"웃음 폭발",desc:"황레이, 쑨홍레이 등이 막 뛰노는데, 매 회마다 기획과 인정이 담겨 있어서 웃고 나서 뭔가 느껴져.",v:"웃고 싶어? 익스트림 챌린지 바로 봐."}},
+  {n:"我是歌手",e:"🎤",cat:"综艺",tag:"神仙打架",
+   desc:"每期几乎都有人现场飙高音让你汗毛竖起，歌手水准之高，看完直接去刷原声。",
+   v:"今晚听歌综艺，我是歌手绝对不让你失望。",
+   en:{n:"I Am a Singer",tag:"Legends Compete",desc:"Almost every episode has someone hitting a live high note that gives you goosebumps. The talent level will send you straight to the OST.",v:"Music variety tonight — I Am a Singer never disappoints."},
+   ja:{n:"我是歌手",tag:"神様同士の戦い",desc:"ほぼ毎回誰かが生で高音を出して鳥肌が立つ、歌手のレベルが高すぎて、見終わったらすぐに原曲を聞きたくなる。",v:"今夜は音楽バラエティを、我是歌手は絶対に失望させない。"},
+   ko:{n:"나는 가수다",tag:"신들의 대결",desc:"매 회 거의 누군가가 라이브 고음으로 소름을 돋게 해. 가수 수준이 너무 높아서 보고 나면 바로 원음 찾아 들어.",v:"오늘 밤 음악 예능, 나는 가수다 절대 실망 안 시켜."}},
+  {n:"明星大侦探",e:"🔍",cat:"综艺",tag:"烧脑推理",
+   desc:"剧本杀综艺，案件设计精巧，嘉宾推理拉满，追凶过程比很多推理剧还好看。",
+   v:"今晚来点动脑的，明星大侦探，你也来破个案。",
+   en:{n:"Who's the Murderer",tag:"Brain-Burning Mystery",desc:"A scripted murder mystery show — ingeniously designed cases, guests fully committed to deduction. More engaging than most detective dramas.",v:"Something to think about tonight. Who's the Murderer — solve the case yourself."},
+   ja:{n:"明星大偵探",tag:"頭を使う推理",desc:"シナリオ系バラエティ、事件の設計が精巧で、ゲストの推理が全開、犯人を追う過程は多くの推理ドラマより面白い。",v:"今夜は頭を使うものを、明星大侦探、自分も謎を解いてみよう。"},
+   ko:{n:"명탐정으로 불러줘",tag:"두뇌 추리",desc:"스크립트 살인 미스터리 예능, 케이스 설계가 정교하고, 게스트 추리가 풀가동이야. 범인 잡는 과정이 웬만한 추리 드라마보다 재밌어.",v:"오늘 밤 머리 쓰는 거 하나, 명탐정으로 불러줘, 같이 사건 풀어봐."}},
+];
+
+let watchFilter = 'all', watchIdx = -1, watchSpinning = false, watchSpinCount = 0;
+
+function setWatchFilter(el) {
+  document.querySelectorAll('#watchFilters .ftag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  watchFilter = el.dataset.cat;
+}
+
+function spinWatchBy(cat) {
+  document.querySelectorAll('#watchFilters .ftag').forEach(t => t.classList.toggle('on', t.dataset.cat === cat));
+  watchFilter = cat;
+  spinWatch();
+}
+
+function showWatchNope() {
+  const t = i18n[currentLang];
+  const inner = document.getElementById('watchSlot');
+  inner.style.transition = 'none';
+  inner.style.transform = 'translateY(0)';
+  inner.innerHTML = `<div class="slot-item"><div class="s-emoji">${t.watchNopeEmoji}</div><div class="s-name">${t.watchNopeName}</div><div class="s-tag">${t.watchNopeTag}</div></div>`;
+  document.getElementById('watchDesc').textContent = t.watchNopeDesc;
+  document.getElementById('watchVerdict').textContent = t.watchNopeVerdict;
+  watchSpinning = false;
+  document.getElementById('watchBtn').disabled = false;
+  document.getElementById('watchPleadWrap').style.display = 'block';
+}
+
+function doSpinWatch() {
+  if (watchSpinning) return;
+  const pool = watchFilter === 'all' ? watches : watches.filter(x => x.cat === watchFilter);
+  if (!pool.length) return;
+  watchSpinning = true;
+  watchSpinCount++;
+  document.getElementById('watchBtn').disabled = true;
+
+  if (watchSpinCount >= SPIN_NOPE_AT) {
+    const inner = document.getElementById('watchSlot');
+    inner.innerHTML = '';
+    inner.style.transition = 'none';
+    inner.style.transform = 'translateY(0)';
+    for (let i = 0; i < 10; i++) {
+      const f = pool[Math.floor(Math.random() * pool.length)];
+      const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+      const d = document.createElement('div');
+      d.className = 'slot-item';
+      d.innerHTML = `<div class="s-emoji">${f.e}</div><div class="s-name">${loc.n}</div><div class="s-tag">${loc.tag}</div>`;
+      inner.appendChild(d);
+    }
+    const t_nope = i18n[currentLang];
+    const nd = document.createElement('div');
+    nd.className = 'slot-item';
+    nd.innerHTML = `<div class="s-emoji">${t_nope.watchNopeEmoji}</div><div class="s-name">${t_nope.watchNopeName}</div><div class="s-tag">${t_nope.watchNopeTag}</div>`;
+    inner.appendChild(nd);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      inner.style.transition = 'transform 3s cubic-bezier(0.02, 1, 0.08, 1)';
+      inner.style.transform = `translateY(${-10 * 130}px)`;
+    }));
+    setTimeout(() => { showWatchNope(); }, 2000);
+    return;
+  }
+
+  let picks = [];
+  for (let i = 0; i < 40; i++) {
+    let idx;
+    do { idx = Math.floor(Math.random() * pool.length); }
+    while (pool.length > 1 && idx === (picks[picks.length - 1] ?? -1));
+    picks.push(idx);
+  }
+  let fi;
+  do { fi = Math.floor(Math.random() * pool.length); }
+  while (pool.length > 1 && fi === watchIdx);
+  picks.push(fi);
+  watchIdx = fi;
+
+  const ITEM_H = 130;
+  const inner = document.getElementById('watchSlot');
+  inner.innerHTML = '';
+  inner.style.transition = 'none';
+  inner.style.transform = 'translateY(0)';
+
+  picks.forEach(i => {
+    const f = pool[i];
+    const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+    const d = document.createElement('div');
+    d.className = 'slot-item';
+    d.innerHTML = `<div class="s-emoji">${f.e}</div><div class="s-name">${loc.n}</div><div class="s-tag">${loc.tag}</div>`;
+    inner.appendChild(d);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    inner.style.transition = 'transform 3s cubic-bezier(0.02, 1, 0.08, 1)';
+    inner.style.transform = `translateY(${-(picks.length - 1) * ITEM_H}px)`;
+  }));
+
+  setTimeout(() => {
+    const f = pool[fi];
+    const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+    document.getElementById('watchDesc').textContent = loc.desc;
+    document.getElementById('watchVerdict').textContent = loc.v;
+    watchSpinning = false;
+    document.getElementById('watchBtn').disabled = false;
+  }, 1800);
+}
+
+function spinWatch() { doSpinWatch(); }
+
+// ---- Listen Data ----
+const musics = [
+  // 流行
+  {n:"周杰伦《范特西》",e:"🎤",cat:"流行",tag:"华语流行经典",
+   desc:"从《爸我回来了》到《上海一九四三》，每一首都是记忆杀，周董永远不过时，反复听也不腻。",
+   v:"戴上耳机，今晚就听范特西，从第一首开始。",
+   en:{n:"Jay Chou 《Fantasy》",tag:"Mandopop Classic",desc:"Every track is a nostalgic gem — Jay Chou never gets old no matter how many times you replay it.",v:"Put on your headphones and play Fantasy from track one."},
+   ja:{n:"ジェイ・チョウ《幻想》",tag:"中国ポップの名盤",desc:"何度聴いても飽きない名曲揃い。周杰倫の音楽はいつの時代も色あせない。",v:"イヤホンをして、一曲目から聴いてみよう。"},
+   ko:{n:"저우제룬 《판타지》",tag:"중화팝 클래식",desc:"트랙마다 추억을 자극하는 명반. 몇 번을 들어도 질리지 않는다.",v:"이어폰 끼고 처음부터 들어봐."}},
+  {n:"陈奕迅精选",e:"🎧",cat:"流行",tag:"情歌之王",
+   desc:"《十年》《爱情转移》《好久不见》，每一首都能精准戳中你，不同心情下有完全不同的感受。",
+   v:"来听Eason，总有一首刚好是你现在的状态。",
+   en:{n:"Eason Chan Greatest Hits",tag:"King of Ballads",desc:"Ten Years, Love Transfer, Long Time No See — there's always one track that perfectly matches your mood.",v:"Put on Eason Chan — one of these will hit just right."},
+   ja:{n:"イーソン・チャン ベスト",tag:"バラードの王様",desc:"《十年》から《好久不見》まで、どんな気分でも刺さる一曲がある。",v:"イーソン・チャンを聴こう。今の気分にぴったりな曲があるはず。"},
+   ko:{n:"이슨 찬 베스트",tag:"발라드의 왕",desc:"〈10년〉 〈사랑의 이동〉 〈오랜만이야〉 — 지금 기분에 딱 맞는 곡이 반드시 있다.",v:"이슨 찬 틀어봐. 네 상태에 맞는 곡 하나는 꼭 있어."}},
+  {n:"薛之谦情歌系列",e:"💙",cat:"流行",tag:"深情戏精",
+   desc:"《演员》《丑八怪》《认真的雪》，每首歌都像在说一个完整的故事，情绪密度极高，听完会发呆。",
+   v:"今天允许自己感性一次，来听薛之谦。",
+   en:{n:"Joker Xue Love Songs",tag:"Emotional Storyteller",desc:"Actor, Ugly, Sincere Snow — each song tells a complete story with incredible emotional depth.",v:"Allow yourself to feel something tonight. Put on Joker Xue."},
+   ja:{n:"シュエ・ジーチェン ラブソング",tag:"深情なストーリーテラー",desc:"《演員》《醜八怪》、どの曲も一つの物語のようで、情緒の密度が高く、聴き終わると呆然としてしまう。",v:"今日は感情に素直になって、薛之谦を聴こう。"},
+   ko:{n:"쉐즈첸 발라드",tag:"감성 스토리텔러",desc:"〈배우〉 〈못난이〉 — 모든 곡이 하나의 이야기 같고 감정 밀도가 높아 듣고 나면 멍해진다.",v:"오늘은 감성에 솔직해지자. 쉐즈첸 들어봐."}},
+  {n:"林俊杰《因你而在》",e:"🌟",cat:"流行",tag:"创作才子",
+   desc:"JJ的音乐永远有一种温柔的力量感，这张专辑从第一首到最后一首都舒服，适合任何心情。",
+   v:"今晚林俊杰安排上，从头听到尾，不会失望。",
+   en:{n:"JJ Lin 《Because of You》",tag:"Singer-Songwriter Genius",desc:"JJ's music always carries a gentle strength. This album is smooth from start to finish — fits any mood.",v:"Put on JJ Lin tonight, from track one to the last. You won't be disappointed."},
+   ja:{n:"JJ リン《因你而在》",tag:"シンガーソングライターの才能",desc:"JJの音楽はいつも優しい力強さがある。最初から最後まで心地よいアルバム。",v:"今夜はJJリンを最初から最後まで聴こう。"},
+   ko:{n:"JJ 린 《너로 인해》",tag:"싱어송라이터의 천재",desc:"JJ의 음악엔 항상 부드러운 힘이 있다. 처음부터 끝까지 편안한 앨범.",v:"오늘 밤 JJ 린, 처음부터 끝까지 들어봐. 실망 없어."}},
+  {n:"邓紫棋《新的心跳》",e:"🔥",cat:"流行",tag:"爆发力十足",
+   desc:"G.E.M的嗓音是武器级别的存在，《泡沫》到《喜欢你》，每首都有让人瞬间起鸡皮疙瘩的瞬间。",
+   v:"开G.E.M，今晚要听有力量的声音。",
+   en:{n:"G.E.M. 《A New Me》",tag:"Explosive Powerhouse",desc:"G.E.M.'s voice is a weapon. From Bubble to I Like You, every song has that instant goosebump moment.",v:"Play G.E.M. tonight — you need something powerful."},
+   ja:{n:"G.E.M.《新しい鼓動》",tag:"圧倒的な爆発力",desc:"G.E.M.の歌声は武器レベル。《泡沫》から《喜欢你》まで、鳥肌が立つ瞬間が必ずある。",v:"G.E.M.をかけよう。今夜は力強い声が聴きたい。"},
+   ko:{n:"G.E.M. 《새로운 심장박동》",tag:"폭발적인 파워",desc:"G.E.M.의 목소리는 무기급. 〈거품〉부터 〈좋아해〉까지 소름 돋는 순간이 있다.",v:"G.E.M. 틀어. 오늘 밤은 파워풀한 목소리가 필요해."}},
+  {n:"蔡依林《呸》",e:"💃",cat:"流行",tag:"女王降临",
+   desc:"从《倒带》到《呸》，蔡依林每张专辑都在突破自己，《呸》是她最锐利、最有态度的一张。",
+   v:"听《呸》！今晚要燃起来，别客气。",
+   en:{n:"Jolin Tsai 《Ugly Beauty》",tag:"Queen Has Arrived",desc:"From Rewind to Ugly Beauty, Jolin keeps reinventing herself. This album is her sharpest and most attitude-filled.",v:"Play Ugly Beauty! Time to get fired up tonight."},
+   ja:{n:"ジョリン・ツァイ《呸》",tag:"女王降臨",desc:"《倒帶》から《呸》まで、ジョリンは常に自分を超え続けている。これは彼女の最もシャープな一枚。",v:"《呸》を聴こう！今夜は燃え上がれ。"},
+   ko:{n:"차이이린 《퉤》",tag:"여왕 강림",desc:"〈되감기〉부터 〈퉤〉까지 차이이린은 계속 자신을 뛰어넘는다. 가장 날카롭고 당당한 앨범.",v:"《퉤》 들어! 오늘 밤 불태워봐."}},
+  // 治愈
+  {n:"陈粒《奇妙能力歌》",e:"🌿",cat:"治愈",tag:"空灵民谣",
+   desc:"陈粒的声音有种飘忽的灵气，《易燃易爆炸》《走马》，每一首都像一个独立的小世界，让脑子空下来。",
+   v:"今晚来点陈粒，让脑子放空一会儿。",
+   en:{n:"Chen Li 《Wonderful Ability Song》",tag:"Ethereal Folk",desc:"Chen Li's voice floats with a dreamy spirit. Each song is its own little world — perfect for clearing your head.",v:"Put on Chen Li tonight and let your mind go blank for a while."},
+   ja:{n:"チェン・リー《奇妙能力歌》",tag:"幻想的フォーク",desc:"陳粒の声には漂うような霊気がある。《易燃易爆炸》《走馬》、どの曲も独立した小さな世界のよう。",v:"今夜は陳粒を聴いて、頭を空っぽにしよう。"},
+   ko:{n:"천리 《신기한 능력의 노래》",tag:"몽환적 포크",desc:"천리의 목소리엔 떠다니는 영기가 있다. 〈쉽게 타오르고 쉽게 꺼지고〉 〈달리는 말〉, 각 곡이 독립된 작은 세계 같다.",v:"오늘 밤 천리 들으며 머릿속을 비워봐."}},
+  {n:"刘若英精选",e:"🌙",cat:"治愈",tag:"奶茶温柔",
+   desc:"《后来》永远是眼泪开关，《很爱很爱你》治愈又不腻，刘若英的声音像一杯温水，不烫不凉。",
+   v:"来听刘若英，今晚要慢下来好好待着。",
+   en:{n:"René Liu Greatest Hits",tag:"Warm & Tender",desc:"Later is always a tear trigger. René's voice is like a cup of warm water — never too hot, never too cold.",v:"Put on René Liu and slow down tonight. Just be still."},
+   ja:{n:"レネ・リュウ ベスト",tag:"ミルクティーの優しさ",desc:"《後来》は永遠に涙腺のスイッチ。声はぬるま湯のように優しく、ずっと聴いていられる。",v:"今夜は刘若英を聴いて、ゆっくり過ごそう。"},
+   ko:{n:"류뤄잉 베스트",tag:"따뜻하고 부드러운",desc:"〈그 후〉는 항상 눈물 스위치. 류뤄잉의 목소리는 미지근한 물처럼 딱 좋다.",v:"류뤄잉 들으며 오늘 밤 천천히 지내봐."}},
+  {n:"李健精选",e:"🌲",cat:"治愈",tag:"文艺温暖",
+   desc:"《贝加尔湖畔》《向往》，李健的声音有种山水画的质感，听完整个人都会沉静下来，很舒服。",
+   v:"今晚来点李健，给心灵充个电。",
+   en:{n:"Li Jian Greatest Hits",tag:"Artistic Warmth",desc:"Lake Baikal, Yearning — Li Jian's voice has the texture of a landscape painting. You'll feel calm after listening.",v:"Put on Li Jian tonight and recharge your soul."},
+   ja:{n:"リー・ジェン ベスト",tag:"文芸的な温もり",desc:"《贝加尔湖畔》《向往》、李健の声は山水画の質感がある。聴き終わると心が静まる。",v:"今夜は李健を聴いて、心に充電しよう。"},
+   ko:{n:"리젠 베스트",tag:"따뜻한 감성",desc:"〈바이칼 호숫가〉 〈그리움〉 — 리젠의 목소리엔 산수화 같은 질감이 있다. 듣고 나면 마음이 차분해진다.",v:"오늘 밤 리젠 들으며 마음 충전해봐."}},
+  {n:"马頔《南山南》",e:"🍂",cat:"治愈",tag:"民谣温柔",
+   desc:"《南山南》《磁铁》，马頔的歌词里有很多描述得很准的情绪，听完会想发呆一会儿，不要忍。",
+   v:"来首南山南，今天让情绪流动一下。",
+   en:{n:"Ma Di 《South of Nanshan》",tag:"Gentle Folk",desc:"South of Nanshan, Magnet — Ma Di's lyrics capture emotions with pinpoint accuracy. Let yourself zone out after listening.",v:"Play South of Nanshan and let your feelings flow today."},
+   ja:{n:"マー・ディ《南山南》",tag:"民謡の優しさ",desc:"《南山南》《磁鐵》、馬頔の歌詞は感情を的確に捉えている。聴き終わったら少し呆然としていい。",v:"南山南を聴いて、今日は感情を流してみよう。"},
+   ko:{n:"마디 《남산남》",tag:"부드러운 포크",desc:"〈남산남〉 〈자석〉 — 마디의 가사는 감정을 정확하게 포착한다. 듣고 나면 멍하니 있어도 돼.",v:"남산남 틀어. 오늘은 감정이 흐르게 해봐."}},
+  {n:"朴树《猎户星座》",e:"🌌",cat:"治愈",tag:"纯粹干净",
+   desc:"《平凡之路》之后最好的朴树，每首歌像一次深呼吸，真诚到有点让人难受，但是很干净。",
+   v:"来听朴树，今晚要听一点真诚的东西。",
+   en:{n:"Pu Shu 《Orion》",tag:"Pure & Clean",desc:"His best work since The Ordinary Road. Each song is a deep breath — so sincere it almost hurts, but in a clean way.",v:"Listen to Pu Shu tonight. You need something genuine."},
+   ja:{n:"プー・シュー《猟戸星座》",tag:"純粋でクリーン",desc:"《平凡之路》以来の最高傑作。各曲は深呼吸のようで、誠実すぎてちょっと切ないが、とても澄んでいる。",v:"今夜は朴樹を聴こう。誠実なものが聴きたい。"},
+   ko:{n:"푸수 《오리온자리》",tag:"순수하고 깨끗한",desc:"〈평범한 길〉 이후 최고의 작품. 각 곡은 깊은 숨처럼 진실해서 조금 아프지만 아주 깨끗하다.",v:"오늘 밤 푸수 들어봐. 진짜 진심이 담긴 음악이 필요할 때."}},
+  {n:"隔壁老樊精选",e:"🎸",cat:"治愈",tag:"慵懒治愈",
+   desc:"慵懒的声线，不急不慢，《家乡》《追光者》听完整个人都松弛下来了，适合任何疲惫的夜晚。",
+   v:"戴上耳机，听隔壁老樊，今晚好好放松。",
+   en:{n:"Ge Bi Lao Fan Greatest Hits",tag:"Lazy & Healing",desc:"Unhurried and languid — Hometown, Chaser of Light will make your whole body unwind. Perfect for any tired night.",v:"Put on your headphones, play Ge Bi Lao Fan, and just relax tonight."},
+   ja:{n:"ゲビラオファン ベスト",tag:"なまけものの癒し",desc:"ゆったりとした声線で、《家鄉》《追光者》を聴けば全身がほぐれる。疲れた夜にぴったり。",v:"イヤホンをして、隔壁老樊を聴いて、今夜はゆっくりしよう。"},
+   ko:{n:"거벽라오판 베스트",tag:"느긋한 힐링",desc:"여유롭고 느린 목소리, 〈고향〉 〈빛을 쫓는 자〉 들으면 온몸이 풀린다. 피곤한 밤에 딱이야.",v:"이어폰 끼고 거벽라오판 들으며 오늘 밤 제대로 쉬어봐."}},
+  // 英文
+  {n:"Ed Sheeran《÷ Divide》",e:"🎻",cat:"英文",tag:"英伦情歌",
+   desc:"《Shape of You》《Perfect》《Galway Girl》，每首都能循环，英文治愈系流行的天花板，没有争议。",
+   v:"来听Ed Sheeran，今晚就要这个温柔。",
+   en:{n:"Ed Sheeran 《÷ Divide》",tag:"British Romance",desc:"Shape of You, Perfect, Galway Girl — every track is on repeat. The undisputed peak of healing English pop.",v:"Put on Ed Sheeran. Tonight calls for this kind of tenderness."},
+   ja:{n:"エド・シーラン《÷ Divide》",tag:"英国ラブソング",desc:"Shape of You、Perfect、Galway Girl — どれもリピートできる。英語癒し系ポップの最高峰。",v:"エド・シーランを聴こう。今夜はこの優しさが欲しい。"},
+   ko:{n:"에드 시런 《÷ Divide》",tag:"영국 로맨스",desc:"Shape of You, Perfect, Galway Girl — 모든 곡이 반복 재생 가능. 영어 힐링 팝의 정점.",v:"에드 시런 틀어. 오늘 밤은 이런 부드러움이 필요해."}},
+  {n:"Adele《21》",e:"🎙️",cat:"英文",tag:"情绪炸弹",
+   desc:"《Rolling in the Deep》《Someone Like You》，Adele的嗓音可以直接把情绪点燃，然后再轻轻捏碎。",
+   v:"Adele今晚安排，哭了也没关系。",
+   en:{n:"Adele 《21》",tag:"Emotional Powerhouse",desc:"Rolling in the Deep, Someone Like You — Adele's voice ignites your emotions and then gently breaks them down.",v:"Adele is on tonight. It's okay to cry."},
+   ja:{n:"アデル《21》",tag:"感情の爆弾",desc:"Rolling in the Deep、Someone Like You — アデルの声は感情に直接火をつけ、そっと砕いてしまう。",v:"今夜はアデルを聴こう。泣いても大丈夫。"},
+   ko:{n:"아델 《21》",tag:"감정 폭탄",desc:"Rolling in the Deep, Someone Like You — 아델의 목소리는 감정에 불을 지르고 살살 부숴버린다.",v:"오늘 밤은 아델. 울어도 괜찮아."}},
+  {n:"Taylor Swift《folklore》",e:"🌾",cat:"英文",tag:"词曲双绝",
+   desc:"Taylor的创作天赋在folklore里全部爆发，indie folk风格，每首都有一个完整的故事，从头到尾不跳。",
+   v:"今晚听folklore，从头到尾，不要跳歌。",
+   en:{n:"Taylor Swift 《folklore》",tag:"Lyrics & Music Perfected",desc:"Taylor's songwriting talent fully blooms here. Indie folk — every track tells a complete story. Don't skip a single one.",v:"Listen to folklore tonight, start to finish. No skipping."},
+   ja:{n:"テイラー・スウィフト《folklore》",tag:"詞曲ともに完璧",desc:"テイラーの才能がfolkloreで完全に開花。インディーフォークスタイルで、各曲が完全な物語を持つ。",v:"今夜はfolkloreを最初から最後まで。スキップ禁止。"},
+   ko:{n:"테일러 스위프트 《folklore》",tag:"가사와 음악 모두 완벽",desc:"테일러의 창작 재능이 folklore에서 완전히 폭발. 인디 포크 스타일, 모든 곡이 완전한 이야기.",v:"오늘 밤 folklore 처음부터 끝까지. 스킵 금지."}},
+  {n:"The Weeknd《After Hours》",e:"🌃",cat:"英文",tag:"夜晚之声",
+   desc:"《Blinding Lights》《Save Your Tears》，霓虹灯下的孤独感，每首都是深夜最合适的BGM。",
+   v:"今晚来点The Weeknd，夜的味道就这样。",
+   en:{n:"The Weeknd 《After Hours》",tag:"Sound of the Night",desc:"Blinding Lights, Save Your Tears — neon-lit loneliness. Every track is the perfect late-night soundtrack.",v:"Put on The Weeknd tonight. This is exactly what the night tastes like."},
+   ja:{n:"ザ・ウィークエンド《After Hours》",tag:"夜の声",desc:"Blinding Lights、Save Your Tears — ネオンの下の孤独感。どの曲も深夜のBGMとして最高。",v:"今夜はThe Weekndを。夜の味はこれ。"},
+   ko:{n:"더 위켄드 《After Hours》",tag:"밤의 목소리",desc:"Blinding Lights, Save Your Tears — 네온 아래의 고독함. 모든 곡이 심야 최적의 BGM.",v:"오늘 밤 더 위켄드 틀어. 밤의 맛은 바로 이거야."}},
+  {n:"Billie Eilish精选",e:"🕷️",cat:"英文",tag:"暗黑文艺",
+   desc:"《Bad Guy》《Ocean Eyes》，Billie的声音有独特的冷感和疏离感，适合夜里一个人慢慢听。",
+   v:"夜深了？来听Billie，气氛刚刚好。",
+   en:{n:"Billie Eilish Greatest Hits",tag:"Dark & Artistic",desc:"Bad Guy, Ocean Eyes — Billie's voice has a unique coldness and detachment, perfect for late-night solo listening.",v:"It's late? Put on Billie. The vibe is just right."},
+   ja:{n:"ビリー・アイリッシュ ベスト",tag:"ダーク文芸",desc:"Bad Guy、Ocean Eyes — ビリーの声は独特の冷たさと疎外感があり、夜に一人でゆっくり聴くのに最適。",v:"夜が深まってきた？ビリーを聴こう。雰囲気がちょうどいい。"},
+   ko:{n:"빌리 아일리시 베스트",tag:"다크 아트",desc:"Bad Guy, Ocean Eyes — 빌리의 목소리엔 독특한 차가움과 거리감이 있어 밤에 혼자 듣기 딱 좋다.",v:"밤이 깊었어? 빌리 틀어. 분위기 딱 맞아."}},
+  // 轻音乐
+  {n:"久石让吉卜力系列",e:"🎹",cat:"轻音乐",tag:"治愈神级",
+   desc:"《天空之城》《龙猫》《幽灵公主》，久石让的旋律是全人类的共同记忆，任何年龄任何心情都合适。",
+   v:"今晚来点久石让，整个人都会安静下来。",
+   en:{n:"Joe Hisaishi — Ghibli Collection",tag:"Ultimate Healing",desc:"Castle in the Sky, My Neighbor Totoro, Princess Mononoke — Hisaishi's melodies are shared memories of all humanity.",v:"Put on Joe Hisaishi tonight. Your whole being will settle into calm."},
+   ja:{n:"久石譲 ジブリ名曲集",tag:"癒しの神レベル",desc:"《天空の城ラピュタ》《となりのトトロ》《もののけ姫》、久石譲のメロディは人類共通の記憶。どんな気分にも合う。",v:"今夜は久石譲を。心が静まっていく。"},
+   ko:{n:"히사이시 조 지브리 컬렉션",tag:"힐링 최고봉",desc:"〈하늘의 성 라퓨타〉 〈이웃집 토토로〉 〈모노노케 히메〉 — 히사이시의 선율은 인류 공통의 기억.",v:"오늘 밤 히사이시 조 틀어. 온몸이 차분해질 거야."}},
+  {n:"Yiruma 李闰珉精选",e:"🌊",cat:"轻音乐",tag:"钢琴诗人",
+   desc:"《River Flows in You》《Kiss the Rain》，闭上眼睛听，脑子里自动出现一片湖和轻轻落下的雨。",
+   v:"来听Yiruma，今晚要彻底放空。",
+   en:{n:"Yiruma Greatest Hits",tag:"Piano Poet",desc:"River Flows in You, Kiss the Rain — close your eyes and a lake and gentle rain appear in your mind automatically.",v:"Put on Yiruma and completely empty your mind tonight."},
+   ja:{n:"イルマ ベスト",tag:"ピアノの詩人",desc:"River Flows in You、Kiss the Rain — 目を閉じると、湖と静かに降る雨が頭の中に自然と浮かぶ。",v:"今夜はイルマを聴いて、完全に頭を空っぽにしよう。"},
+   ko:{n:"이루마 베스트",tag:"피아노 시인",desc:"River Flows in You, Kiss the Rain — 눈 감으면 호수와 빗소리가 자연스레 떠오른다.",v:"이루마 틀고 오늘 밤 완전히 비워봐."}},
+  {n:"坂本龙一精选",e:"🎼",cat:"轻音乐",tag:"极简高级",
+   desc:"《Merry Christmas Mr. Lawrence》有种安静的哲学感，听完会想很多，适合读书或者发呆的夜晚。",
+   v:"来听坂本龙一，今晚要有点深度。",
+   en:{n:"Ryuichi Sakamoto Greatest Hits",tag:"Minimalist Elegance",desc:"Merry Christmas Mr. Lawrence carries a quiet philosophical quality. You'll find yourself thinking deeply after listening.",v:"Put on Ryuichi Sakamoto tonight. Add some depth to the evening."},
+   ja:{n:"坂本龍一 ベスト",tag:"ミニマルな高級感",desc:"《Merry Christmas Mr. Lawrence》は静かな哲学的感覚がある。聴き終わると色々考えたくなる。",v:"今夜は坂本龍一を。少し深みのある夜にしよう。"},
+   ko:{n:"사카모토 류이치 베스트",tag:"미니멀한 고급감",desc:"Merry Christmas Mr. Lawrence엔 조용한 철학적 감각이 있다. 듣고 나면 생각이 많아진다.",v:"오늘 밤 사카모토 류이치. 좀 더 깊은 밤을 만들어봐."}},
+  {n:"班得瑞《自然冥想》",e:"🍃",cat:"轻音乐",tag:"自然系",
+   desc:"鸟鸣、流水、钢琴混在一起，放着写作、读书、睡前都合适，自然界的声音永远是最好的治愈。",
+   v:"来听班得瑞，今晚让耳朵放个假。",
+   en:{n:"Bandari 《Nature Meditation》",tag:"Nature Sounds",desc:"Birdsong, flowing water, piano woven together — great for writing, reading, or falling asleep. Nature heals best.",v:"Put on Bandari and give your ears a vacation tonight."},
+   ja:{n:"バンダリ《自然の瞑想》",tag:"ナチュラル系",desc:"鳥のさえずり、流れる水、ピアノが混ざり合い、執筆・読書・就寝前のどれにも合う。",v:"今夜はバンダリを聴いて、耳を休めよう。"},
+   ko:{n:"반다리 《자연 명상》",tag:"자연 사운드",desc:"새소리, 물소리, 피아노가 어우러져 글쓰기, 독서, 수면 전 언제든 어울린다.",v:"오늘 밤 반다리 틀고 귀를 쉬게 해줘."}},
+  {n:"马克西姆精选",e:"🔥",cat:"轻音乐",tag:"激情钢琴",
+   desc:"《克罗地亚狂想曲》让全世界认识了他，速度与力量的结合，轻音乐里最燃的那种，完全不一样。",
+   v:"来听马克西姆，今晚的轻音乐也可以很激情。",
+   en:{n:"Maksim Mrvica Greatest Hits",tag:"Passionate Piano",desc:"Croatian Rhapsody introduced him to the world — speed and power combined. The most intense instrumental music there is.",v:"Put on Maksim. Tonight your instrumental music can be fiery too."},
+   ja:{n:"マキシム ベスト",tag:"情熱のピアノ",desc:"《クロアチア狂詩曲》で世界に知られた。速度と力の融合、軽音楽の中で最も燃える演奏。",v:"今夜はマキシムを。軽音楽だって激しくなれる。"},
+   ko:{n:"막심 베스트",tag:"열정적인 피아노",desc:"크로아티아 광시곡으로 세계에 알려진 그. 속도와 힘의 결합, 기악 음악 중 가장 불타는 연주.",v:"막심 틀어. 오늘 밤 연주 음악도 뜨겁게 가볼 수 있어."}},
+  // 摇滚
+  {n:"五月天精选",e:"🎸",cat:"摇滚",tag:"华语摇滚之光",
+   desc:"《你不是真正的快乐》《倔强》《后来的我们》，五月天的每张专辑都有陪伴某段人生的能力。",
+   v:"今晚五月天！把音量调大，尽情唱出来。",
+   en:{n:"Mayday Greatest Hits",tag:"Mandopop Rock Icons",desc:"You're Not Truly Happy, Stubborn, Us After That — every Mayday album has the power to accompany a chapter of your life.",v:"Mayday tonight! Turn it up and sing your heart out."},
+   ja:{n:"メイデイ ベスト",tag:"中国語ロックの光",desc:"《あなたは本当に幸せじゃない》《頑固》、五月天のアルバムはそれぞれ人生のある時期に寄り添う力がある。",v:"今夜は五月天！音量を上げて、思いっきり歌おう。"},
+   ko:{n:"메이데이 베스트",tag:"중화 록의 빛",desc:"〈너는 진정으로 행복하지 않아〉 〈고집〉 — 메이데이의 모든 앨범엔 인생의 한 챕터를 함께할 힘이 있다.",v:"오늘 밤 메이데이! 볼륨 높이고 맘껏 불러봐."}},
+  {n:"Beyond 精选",e:"✊",cat:"摇滚",tag:"永恒经典",
+   desc:"《光辉岁月》《海阔天空》《真的爱你》，每次听都能想起一些什么，家驹的声音从未过时。",
+   v:"来听Beyond！今晚要热血一把，大声唱。",
+   en:{n:"Beyond Greatest Hits",tag:"Timeless Classic",desc:"Glorious Years, Boundless Oceans Vast Skies, True Love — every listen brings something back. Wong Ka Kui's voice never ages.",v:"Play Beyond! Get fired up tonight and sing loud."},
+   ja:{n:"ビヨンド ベスト",tag:"永遠のクラシック",desc:"《光輝歳月》《海闊天空》《真的愛你》、聴くたびに何かを思い出す。家駒の声は色あせない。",v:"今夜はBeyond！熱くなって大声で歌おう。"},
+   ko:{n:"비욘드 베스트",tag:"영원한 클래식",desc:"〈빛나는 세월〉 〈넓은 바다 드넓은 하늘〉 〈진심으로 사랑해〉 — 들을 때마다 무언가 떠오른다. 가구의 목소리는 영원하다.",v:"비욘드 틀어! 오늘 밤 뜨겁게 크게 불러봐."}},
+  {n:"痛仰乐队《如此生活三十年》",e:"🌪️",cat:"摇滚",tag:"中国摇滚之声",
+   desc:"《公路之歌》一开始就能把你拽进去，粗粝、真实、自由，听完觉得摇滚真的是有魔力的东西。",
+   v:"今晚听痛仰，让摇滚把郁气都震出去。",
+   en:{n:"Re-TROS 《Living Like This for 30 Years》",tag:"Voice of Chinese Rock",desc:"Highway Song grabs you from the first note — raw, real, and free. You'll believe rock music is truly magical.",v:"Listen to Re-TROS tonight and let the rock shake out your frustrations."},
+   ja:{n:"痛仰楽隊《このように三十年を生きる》",tag:"中国ロックの声",desc:"《公路之歌》は冒頭から引き込まれる。荒々しく、リアルで、自由。ロックには本当に魔力があると思える。",v:"今夜は痛仰を聴いて、ロックで鬱屈を震わせよう。"},
+   ko:{n:"통앙 밴드 《이렇게 30년을 산다》",tag:"중국 록의 목소리",desc:"〈도로의 노래〉는 처음부터 끌어당긴다. 거칠고 진짜이고 자유롭다. 록에는 정말 마법이 있다고 느끼게 된다.",v:"오늘 밤 통앙 들으며 록으로 답답함을 털어버려."}},
+  {n:"Linkin Park精选",e:"💥",cat:"摇滚",tag:"怒吼释压",
+   desc:"《Numb》《In the End》《Crawling》，压力大情绪差的时候，Linkin Park是最好的出口，没有之一。",
+   v:"今晚Linkin Park！开到最大声，发泄一下没关系。",
+   en:{n:"Linkin Park Greatest Hits",tag:"Scream It Out",desc:"Numb, In the End, Crawling — when stress peaks and mood crashes, Linkin Park is the best release. Nothing else comes close.",v:"Linkin Park tonight! Turn it to max and let it all out."},
+   ja:{n:"リンキン・パーク ベスト",tag:"叫んで解放",desc:"Numb、In the End、Crawling — ストレスが高まり気分が最悪な時、Linkin Parkが最高の出口。これ以外ない。",v:"今夜はLinkin Park！最大音量にして、発散しよう。"},
+   ko:{n:"링킨 파크 베스트",tag:"소리질러 해방",desc:"Numb, In the End, Crawling — 스트레스가 최고조이고 기분이 바닥일 때 링킨 파크가 최고의 출구.",v:"오늘 밤 링킨 파크! 최대 볼륨으로 다 쏟아내봐."}},
+  {n:"崔健《新长征路上的摇滚》",e:"🎙️",cat:"摇滚",tag:"中国摇滚始祖",
+   desc:"《一无所有》是中国摇滚元年，每次听都能感受到那个年代的原始能量，真正的摇滚精神就在这里。",
+   v:"今晚听崔健，感受一下什么叫真正的摇滚。",
+   en:{n:"Cui Jian 《Rock on the New Long March》",tag:"Father of Chinese Rock",desc:"Nothing to My Name launched Chinese rock. Every listen channels the raw energy of that era — the true spirit of rock lives here.",v:"Listen to Cui Jian tonight and feel what real rock music means."},
+   ja:{n:"崔健《新長征路上のロック》",tag:"中国ロックの始祖",desc:"《一無所有》は中国ロック元年の曲。聴くたびにあの時代の原始的なエネルギーを感じられる。",v:"今夜は崔健を聴いて、本物のロックとは何かを感じよう。"},
+   ko:{n:"최젠 《새로운 장정의 록》",tag:"중국 록의 시조",desc:"〈아무것도 없어〉는 중국 록의 원년 곡. 들을 때마다 그 시대의 원초적인 에너지가 느껴진다.",v:"오늘 밤 최젠 들으며 진짜 록이 뭔지 느껴봐."}},
+];
+
+// ---- Listen State ----
+let listenFilter = 'all', listenIdx = -1, listenSpinning = false, listenSpinCount = 0;
+
+function setListenFilter(el) {
+  document.querySelectorAll('#listenFilters .ftag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  listenFilter = el.dataset.cat;
+}
+
+function spinListenBy(cat) {
+  document.querySelectorAll('#listenFilters .ftag').forEach(t => t.classList.toggle('on', t.dataset.cat === cat));
+  listenFilter = cat;
+  spinListen();
+}
+
+function showListenNope() {
+  const t = i18n[currentLang];
+  const inner = document.getElementById('listenSlot');
+  inner.style.transition = 'none';
+  inner.style.transform = 'translateY(0)';
+  inner.innerHTML = `<div class="slot-item"><div class="s-emoji">${t.listenNopeEmoji}</div><div class="s-name">${t.listenNopeName}</div><div class="s-tag">${t.listenNopeTag}</div></div>`;
+  document.getElementById('listenDesc').textContent = t.listenNopeDesc;
+  document.getElementById('listenVerdict').textContent = t.listenNopeVerdict;
+  listenSpinning = false;
+  document.getElementById('listenBtn').disabled = false;
+  document.getElementById('listenPleadWrap').style.display = 'block';
+}
+
+function doSpinListen() {
+  if (listenSpinning) return;
+  const pool = listenFilter === 'all' ? musics : musics.filter(x => x.cat === listenFilter);
+  if (!pool.length) return;
+  listenSpinning = true;
+  listenSpinCount++;
+  document.getElementById('listenBtn').disabled = true;
+
+  if (listenSpinCount >= SPIN_NOPE_AT) {
+    const inner = document.getElementById('listenSlot');
+    inner.innerHTML = '';
+    inner.style.transition = 'none';
+    inner.style.transform = 'translateY(0)';
+    for (let i = 0; i < 10; i++) {
+      const f = pool[Math.floor(Math.random() * pool.length)];
+      const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+      const d = document.createElement('div');
+      d.className = 'slot-item';
+      d.innerHTML = `<div class="s-emoji">${f.e}</div><div class="s-name">${loc.n}</div><div class="s-tag">${loc.tag}</div>`;
+      inner.appendChild(d);
+    }
+    const t_nope = i18n[currentLang];
+    const nd = document.createElement('div');
+    nd.className = 'slot-item';
+    nd.innerHTML = `<div class="s-emoji">${t_nope.listenNopeEmoji}</div><div class="s-name">${t_nope.listenNopeName}</div><div class="s-tag">${t_nope.listenNopeTag}</div>`;
+    inner.appendChild(nd);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      inner.style.transition = 'transform 3s cubic-bezier(0.02, 1, 0.08, 1)';
+      inner.style.transform = `translateY(${-10 * 130}px)`;
+    }));
+    setTimeout(() => { showListenNope(); }, 2000);
+    return;
+  }
+
+  let picks = [];
+  for (let i = 0; i < 40; i++) {
+    let idx;
+    do { idx = Math.floor(Math.random() * pool.length); }
+    while (pool.length > 1 && idx === (picks[picks.length - 1] ?? -1));
+    picks.push(idx);
+  }
+  let fi;
+  do { fi = Math.floor(Math.random() * pool.length); }
+  while (pool.length > 1 && fi === listenIdx);
+  picks.push(fi);
+  listenIdx = fi;
+
+  const ITEM_H = 130;
+  const inner = document.getElementById('listenSlot');
+  inner.innerHTML = '';
+  inner.style.transition = 'none';
+  inner.style.transform = 'translateY(0)';
+
+  picks.forEach(i => {
+    const f = pool[i];
+    const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+    const d = document.createElement('div');
+    d.className = 'slot-item';
+    d.innerHTML = `<div class="s-emoji">${f.e}</div><div class="s-name">${loc.n}</div><div class="s-tag">${loc.tag}</div>`;
+    inner.appendChild(d);
+  });
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    inner.style.transition = 'transform 3s cubic-bezier(0.02, 1, 0.08, 1)';
+    inner.style.transform = `translateY(${-(picks.length - 1) * ITEM_H}px)`;
+  }));
+
+  setTimeout(() => {
+    const f = pool[fi];
+    const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+    document.getElementById('listenDesc').textContent = loc.desc;
+    document.getElementById('listenVerdict').textContent = loc.v;
+    listenSpinning = false;
+    document.getElementById('listenBtn').disabled = false;
+  }, 1800);
+}
+
+function spinListen() { doSpinListen(); }
+
+// ---- Spin Logic ----
+let eatFilter = 'all', playFilter = 'all';
+let eatIdx = -1, playIdx = -1;
+let eatSpinning = false, playSpinning = false;
+let eatSpinCount = 0, playSpinCount = 0;
+const SPIN_NOPE_AT = 5;
+
+function showNope(type) {
+  const t = i18n[currentLang];
+  const isEat = type === 'eat';
+  const emoji   = isEat ? t.eatNopeEmoji   : t.playNopeEmoji;
+  const name    = isEat ? t.eatNopeName    : t.playNopeName;
+  const tag     = isEat ? t.eatNopeTag     : t.playNopeTag;
+  const desc    = isEat ? t.eatNopeDesc    : t.playNopeDesc;
+  const verdict = isEat ? t.eatNopeVerdict : t.playNopeVerdict;
+
+  const inner = document.getElementById(type + 'Slot');
+  inner.style.transition = 'none';
+  inner.style.transform = 'translateY(0)';
+  inner.innerHTML = `<div class="slot-item"><div class="s-emoji">${emoji}</div><div class="s-name">${name}</div><div class="s-tag">${tag}</div></div>`;
+  document.getElementById(type + 'Desc').textContent = desc;
+  document.getElementById(type + 'Verdict').textContent = verdict;
+  if (isEat) eatSpinning = false; else playSpinning = false;
+  document.getElementById(type + 'Btn').disabled = false;
+  document.getElementById(type + 'PleadWrap').style.display = 'block';
+}
+
+function resetNope(type) {
+  if (type === 'eat') eatSpinCount = 0;
+  else if (type === 'play') playSpinCount = 0;
+  else if (type === 'watch') watchSpinCount = 0;
+  else if (type === 'listen') listenSpinCount = 0;
+  document.getElementById(type + 'PleadWrap').style.display = 'none';
+  if (type === 'eat') spinEat();
+  else if (type === 'play') spinPlay();
+  else if (type === 'watch') spinWatch();
+  else if (type === 'listen') spinListen();
+}
+
+function setFilter(type, el) {
+  const prefix = type === 'eat' ? 'eatFilters' : 'playFilters';
+  document.querySelectorAll('#' + prefix + ' .ftag').forEach(t => t.classList.remove('on'));
+  el.classList.add('on');
+  if (type === 'eat') eatFilter = el.dataset.cat;
+  else playFilter = el.dataset.cat;
+}
+
+function getPool(type) {
+  const arr = type === 'eat' ? foods : plays;
+  const f = type === 'eat' ? eatFilter : playFilter;
+  return f === 'all' ? arr : arr.filter(x => x.cat === f);
+}
+
+function doSpin(type) {
+  const spinning = type === 'eat' ? eatSpinning : playSpinning;
+  if (spinning) return;
+  const pool = getPool(type);
+  if (!pool.length) return;
+  if (type === 'eat') eatSpinning = true; else playSpinning = true;
+  if (type === 'eat') eatSpinCount++; else playSpinCount++;
+  document.getElementById(type + 'Btn').disabled = true;
+
+  const count = type === 'eat' ? eatSpinCount : playSpinCount;
+  if (count >= SPIN_NOPE_AT) {
+    // 还是走一下动画，最后落到 nope
+    const pool = getPool(type);
+    const inner = document.getElementById(type + 'Slot');
+    inner.innerHTML = '';
+    inner.style.transition = 'none';
+    inner.style.transform = 'translateY(0)';
+    const t = i18n[currentLang];
+    // 前几帧正常食物/活动，最后一帧是 nope
+    const isEat = type === 'eat';
+    for (let i = 0; i < 10; i++) {
+      const f = pool[Math.floor(Math.random() * pool.length)];
+      const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+      const d = document.createElement('div');
+      d.className = 'slot-item';
+      d.innerHTML = `<div class="s-emoji">${f.e}</div><div class="s-name">${loc.n}</div><div class="s-tag">${loc.tag}</div>`;
+      inner.appendChild(d);
+    }
+    const nopeEmoji = isEat ? t.eatNopeEmoji : t.playNopeEmoji;
+    const nopeName  = isEat ? t.eatNopeName  : t.playNopeName;
+    const nopeTag   = isEat ? t.eatNopeTag   : t.playNopeTag;
+    const nd = document.createElement('div');
+    nd.className = 'slot-item';
+    nd.innerHTML = `<div class="s-emoji">${nopeEmoji}</div><div class="s-name">${nopeName}</div><div class="s-tag">${nopeTag}</div>`;
+    inner.appendChild(nd);
+
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      inner.style.transition = 'transform 3s cubic-bezier(0.02, 1, 0.08, 1)';
+      inner.style.transform = `translateY(${-10 * 130}px)`;
+    }));
+    setTimeout(() => { showNope(type); }, 2000);
+    return;
+  }
+
+  const curIdx = type === 'eat' ? eatIdx : playIdx;
+
+  // 多塞 26 个过渡项，快速飞过；最后 1 项是结果
+  let picks = [];
+  for (let i = 0; i < 40; i++) {
+    let idx;
+    do { idx = Math.floor(Math.random() * pool.length); }
+    while (pool.length > 1 && idx === (picks[picks.length - 1] ?? -1));
+    picks.push(idx);
+  }
+  let fi;
+  do { fi = Math.floor(Math.random() * pool.length); }
+  while (pool.length > 1 && fi === curIdx);
+  picks.push(fi);
+  if (type === 'eat') eatIdx = fi; else playIdx = fi;
+
+  const ITEM_H = 130;
+  const inner = document.getElementById(type + 'Slot');
+  inner.innerHTML = '';
+  inner.style.transition = 'none';
+  inner.style.transform = 'translateY(0)';
+
+  picks.forEach(i => {
+    const f = pool[i];
+    const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+    const d = document.createElement('div');
+    d.className = 'slot-item';
+    d.innerHTML = `<div class="s-emoji">${f.e}</div><div class="s-name">${loc.n}</div><div class="s-tag">${loc.tag}</div>`;
+    inner.appendChild(d);
+  });
+
+  // 强缓出曲线：前段飞快，后段肉眼可见地一格一格慢下来
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    inner.style.transition = 'transform 3s cubic-bezier(0.02, 1, 0.08, 1)';
+    inner.style.transform = `translateY(${-(picks.length - 1) * ITEM_H}px)`;
+  }));
+
+  setTimeout(() => {
+    const f = pool[fi];
+    const loc = (currentLang !== 'zh' && f[currentLang]) ? f[currentLang] : f;
+    document.getElementById(type + 'Desc').textContent = loc.desc;
+    document.getElementById(type + 'Verdict').textContent = loc.v;
+    if (type === 'eat') eatSpinning = false; else playSpinning = false;
+    document.getElementById(type + 'Btn').disabled = false;
+  }, 1800);
+}
+
+function spinEat() { doSpin('eat'); }
+function spinPlay() { doSpin('play'); }
+function spinEatBy(cat) {
+  document.querySelectorAll('#eatFilters .ftag').forEach(t => t.classList.toggle('on', t.dataset.cat === cat));
+  eatFilter = cat; spinEat();
+}
+function spinPlayBy(cat) {
+  document.querySelectorAll('#playFilters .ftag').forEach(t => t.classList.toggle('on', t.dataset.cat === cat));
+  playFilter = cat; spinPlay();
+}
+
+// ---- 二选一 ----
+const vsData = [
+  {kw:['工作','辞职','跳槽','离职'],aw:false,r:'能跳就跳，留着耗着对谁都没好处。但没有下家就别裸辞，先找好再走。'},
+  {kw:['表白','告白','暗恋'],aw:false,r:'主动表白最坏结果也只是被拒，继续暗恋才是真的消耗自己。'},
+  {kw:['考研','读研'],aw:true,r:'先想清楚读研是为了什么，没想清楚先工作，想清楚了再冲也不迟。'},
+  {kw:['买','购','入手'],aw:false,r:'放购物车等三天，还想要就买，冲动消费三天后自己也会后悔。'},
+  {kw:['出去','出门','旅游'],aw:false,r:'宅着的机会多得是，能出去就出去，回来之后会感谢自己的。'},
+  {kw:['道歉','和好','和解'],aw:false,r:'主动的人更有底气，先开口不代表你错了，只代表你更在乎这段关系。'},
+];
+function fillPreset(a, b) {
+  document.getElementById('optA').value = a;
+  document.getElementById('optB').value = b;
+  decide();
+}
+function fillPresetByIndex(n) {
+  const vals = i18n[currentLang].presetValues;
+  if (vals && vals[n]) fillPreset(vals[n][0], vals[n][1]);
+}
+function decide() {
+  const a = document.getElementById('optA').value.trim();
+  const b = document.getElementById('optB').value.trim();
+  if (!a || !b) return;
+
+  const btn = document.querySelector('.vs-btn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+
+  // 先算好结果，但不显示
+  const combined = (a + b).toLowerCase();
+  let matched = null;
+  for (const d of vsData) {
+    if (d.kw.some(k => combined.includes(k))) { matched = d; break; }
+  }
+  let winner, reason, winnerSide;
+  if (matched) {
+    winnerSide = matched.aw ? 'a' : 'b';
+    winner = matched.aw ? i18n[currentLang].vsPrefix + a : i18n[currentLang].vsPrefix + b;
+    reason = matched.r;
+  } else {
+    winnerSide = Math.random() < 0.5 ? 'a' : 'b';
+    winner = winnerSide === 'a' ? i18n[currentLang].vsPrefix + a : i18n[currentLang].vsPrefix + b;
+    const tips = i18n[currentLang].vsTips;
+    reason = tips[Math.floor(Math.random() * tips.length)];
+  }
+
+  // 先隐藏结果卡片
+  const rc = document.getElementById('resCard');
+  rc.classList.remove('show');
+
+  const cardA = document.getElementById('optA').closest('.vs-card');
+  const cardB = document.getElementById('optB').closest('.vs-card');
+  cardA.classList.remove('flash-active','flash-winner');
+  cardB.classList.remove('flash-active','flash-winner');
+
+  // 构建闪烁序列：快→慢（间隔 ms）
+  const intervals = [
+    70,72,75,75,78,80,82,85,88,90,
+    95,100,108,115,125,
+    145,170,200,240,290,
+    350,420
+  ];
+
+  // 确保最终停在 winnerSide
+  // 从 current='a' 开始，每次 flash 切换一次
+  // 第 N 次 flash 后: 奇数次 -> b, 偶数次 -> a
+  const totalFlashes = intervals.length;
+  const endSide = totalFlashes % 2 === 1 ? 'b' : 'a';
+  if (endSide !== winnerSide) intervals.push(420); // 补一次确保落点正确
+
+  let current = 'a';
+  let idx = 0;
+
+  function step() {
+    current = current === 'a' ? 'b' : 'a';
+    cardA.classList.toggle('flash-active', current === 'a');
+    cardB.classList.toggle('flash-active', current === 'b');
+
+    idx++;
+    if (idx < intervals.length) {
+      setTimeout(step, intervals[idx]);
+    } else {
+      // 落定！胜者发光停留
+      setTimeout(() => {
+        cardA.classList.remove('flash-active');
+        cardB.classList.remove('flash-active');
+        const winCard = winnerSide === 'a' ? cardA : cardB;
+        winCard.classList.add('flash-winner');
+
+        // 短暂停留后展示结果
+        setTimeout(() => {
+          winCard.classList.remove('flash-winner');
+          document.getElementById('resWin').textContent = '👉 ' + winner;
+          document.getElementById('resWhy').textContent = reason;
+          void rc.offsetWidth;
+          rc.classList.add('show');
+          btn.disabled = false;
+        }, 750);
+      }, 480);
+    }
+  }
+
+  setTimeout(step, intervals[0]);
+}
+
+// ---- 今日运势 ----
+const lcolors = ['红色','橙色','黄色','绿色','蓝色','紫色','粉色','白色','金色'];
+const ldos    = ['主动出击','好好休息','联系老朋友','尝试新事物','早点睡觉','出门散步','好好吃饭','表达心意','整理房间'];
+const ldonts  = ['纠结小事','熬夜','冲动消费','跟人争论','做重大决定','拖延重要事项','过度刷手机'];
+const lemojis = ['🌟','✨','🔥','💫','🌈','⚡','🎯','🌙','☀️','🍀'];
+const llabels = ['今天超顺，放心冲！','运气不错，可以行动','普通的一天，稳住','有点波折，多留意','今天宜躺平，别强求'];
+
+function drawLuck() {
+  const btn = document.getElementById('luckBtn');
+  if (btn.disabled) return;
+  btn.disabled = true;
+
+  const t = i18n[currentLang];
+
+  // 先算好结果，不展示
+  const score = Math.floor(Math.random() * 41) + 60;
+  const idx = score >= 90 ? 0 : score >= 80 ? 1 : score >= 70 ? 2 : score >= 65 ? 3 : 4;
+  const emoji  = lemojis[Math.floor(Math.random() * lemojis.length)];
+  const color  = t.luckColors[Math.floor(Math.random() * t.luckColors.length)];
+  const num    = Math.floor(Math.random() * 9) + 1;
+  const doTxt  = t.luckDos[Math.floor(Math.random() * t.luckDos.length)];
+  const dontTxt= t.luckDonts[Math.floor(Math.random() * t.luckDonts.length)];
+  const tip    = t.luckTipPrefix + t.luckTips[Math.floor(Math.random() * t.luckTips.length)];
+
+  // 隐藏旧结果，显示水晶球
+  const lcard = document.getElementById('lcard');
+  lcard.classList.remove('show');
+  const wrap = document.getElementById('luckOrbWrap');
+  const orb  = document.getElementById('luckOrb');
+  const hint = document.getElementById('luckOrbHint');
+
+  // 更新提示文字（多语言）
+  const hintTexts = {zh:'正在感应中…', en:'Reading your fate…', ja:'運勢を占い中…', ko:'운세 감지 중…'};
+  hint.textContent = hintTexts[currentLang] || hintTexts.zh;
+
+  wrap.classList.add('shaking');
+  orb.classList.remove('go');
+  void orb.offsetWidth;
+  orb.classList.add('go');
+
+  // 动画 2.4s 结束后写入结果并展示
+  setTimeout(() => {
+    // 填入数据
+    document.getElementById('lscore').textContent = score + t.scoreUnit;
+    document.getElementById('llabel').textContent = t.luckLabels[idx];
+    const le = document.getElementById('le');
+    le.textContent = emoji;
+    le.style.animation = 'none'; void le.offsetWidth; le.style.animation = 'wobble 0.5s ease';
+    document.getElementById('lcolor').textContent = color;
+    document.getElementById('lnum').textContent = num;
+    document.getElementById('ldo').textContent = doTxt;
+    document.getElementById('ldont').textContent = dontTxt;
+    document.getElementById('ltip').textContent = tip;
+
+    // 藏水晶球，显示结果
+    wrap.classList.remove('shaking');
+    orb.classList.remove('go');
+    void lcard.offsetWidth;
+    lcard.classList.add('show');
+    btn.disabled = false;
+  }, 2600);
+}// ============================================================
+// i18n System
+// ============================================================
+const i18n = {
+  zh: {
+    appName:'随便', appSub:'帮你拿主意 ✨', logoChar:'随', langTitle:'选择语言',
+    homeH1:'今天，想干嘛？', homeSub:'别纠结了，让随便帮你决定吧 🌿',
+    eatTitle:'吃什么', eatCardSub:'帮你选今天的一餐',
+    playTitle:'去哪玩', playCardSub:'随机一个玩法给你',
+    vsTitle:'二选一', vsCardSub:'纠结？我来替你拍板',
+    luckTitle:'今日运势', luckCardSub:'摇一摇看看今天',
+    homeTip:'人生很多事不用想太多，随机就好。点一下，<strong>命运自有安排。</strong>',
+    // eat page
+    eatPageTitle:'🍜 吃什么', eatPageSub:'今天就这么吃',
+    filterAll:'全部', catChinese:'中餐', catJKorean:'日韩', catBBQ:'烧烤',
+    catNoodle:'面食', catSnack:'小吃', catLight:'清淡', catWestern:'西餐', catSweet:'甜食',
+    slotInit:'点下面按钮', eatSlotTag:'命运帮你决定',
+    eatDescInit:'今天吃什么，别纠结了——点「帮我选」，我来拍板。',
+    eatVerdictInit:'别想了，吃就对了。', spinBtn:'帮我选 🎲',
+    qEatSpicy:'🌶️ 来点辣的', qEatLight:'🥗 清淡一点', qEatSweet:'🍰 想吃甜的', qRespin:'🔄 换一个',
+    // play page
+    playPageTitle:'🎡 去哪玩', playPageSub:'周末不无聊',
+    catOutdoor:'户外', catIndoor:'室内', catArts:'文艺',
+    catSport:'运动', catSocial:'社交', catSolo:'一个人', catFamily:'亲子',
+    playSlotTag:'帮你安排周末',
+    playDescInit:'不知道去哪玩？让我来给你随机一个，保证不无聊。',
+    playVerdictInit:'出去就对了，别在家耗着。',
+    qPlayOut:'🌳 想出门', qPlayIn:'🏠 不晒太阳', qPlaySolo:'🙋 就我自己',
+    // vs page
+    vsPageTitle:'⚡ 二选一', vsPageSub:'纠结就让我来',
+    vsLabel:'输入你的两个选择，我来帮你定',
+    optALabel:'选项 A', optBLabel:'选项 B',
+    optAPlaceholder:'比如：留在现在这份工作', optBPlaceholder:'比如：跳槽去新公司',
+    vsBtn:'帮我决定 🎯', presetLabel:'经典纠结场景',
+    preset1:'留城 vs 回家', preset2:'道歉 vs 等待', preset3:'考研 vs 工作',
+    preset4:'告白 vs 暗恋', preset5:'换手机 vs 凑合', preset6:'出门 vs 宅家',
+    vsPrefix:'选 ',
+    vsTips:['纠结本身说明两个都还行，随机选一个往前走就对了。','第一反应是哪个？那就是答案，别让大脑骗你。','两个选择都没有绝对对错，行动比纠结更重要。'],
+    // luck page
+    luckPageTitle:'🔮 今日运势', luckPageSub:'轻松看看就好',
+    luckBtn:'🔮 摇一摇今日运势',
+    luckColor:'🎨 幸运颜色', luckNum:'🔢 幸运数字', luckDo:'✅ 今日宜', luckDont:'🚫 今日忌',
+    luckColors:['红色','橙色','黄色','绿色','蓝色','紫色','粉色','白色','金色'],
+    luckDos:['主动出击','好好休息','联系老朋友','尝试新事物','早点睡觉','出门散步','好好吃饭','表达心意','整理房间'],
+    luckDonts:['纠结小事','熬夜','冲动消费','跟人争论','做重大决定','拖延重要事项','过度刷手机'],
+    luckLabels:['今天超顺，放心冲！','运气不错，可以行动','普通的一天，稳住','有点波折，多留意','今天宜躺平，别强求'],
+    luckTipPrefix:'随便说：',
+    luckTips:['别把运势太当真，今天过好了才算数。','运气好不好，心态最重要，别让数字影响你。','不管运势如何，吃好睡好才是正经事。'],
+    scoreUnit:'分',
+    pleadBtn:'🥺 求求你再让我选一次',
+    // navbar
+    navHome:'首页', navEat:'吃什么', navPlay:'去哪玩', navVs:'二选一', navLuck:'运势', navWatch:'看什么', navListen:'听什么',
+    presetValues:[['留在现在的城市','回老家发展'],['主动道歉','等对方先开口'],['考研','直接工作'],['告白','继续暗恋'],['买新手机','再用一年'],['出去玩','在家躺平']],
+    eatNopeEmoji:'😤', eatNopeName:'别吃了！', eatNopeTag:'挑剔星人认证',
+    eatNopeDesc:'给你那么多选项都不满意，行，今天就饿着吧，减肥正好。',
+    eatNopeVerdict:'不吃就不吃，省钱又减肥，挺好的。',
+    playNopeEmoji:'🛋️', playNopeName:'别玩了！', playNopeTag:'终极宅家认证',
+    playNopeDesc:'这么多玩法全都看不上，行吧，今天就在家躺着，哪儿也别去。',
+    playNopeVerdict:'沙发是你的，今天就这样，很合理。',
+    // 看什么
+    watchTitle:'看什么', watchCardSub:'电影、剧、动漫帮你选',
+    watchPageTitle:'🎬 看什么', watchPageSub:'今晚就这么定了',
+    watchCatMovie:'电影', watchCatTV:'电视剧', watchCatAnime:'动漫', watchCatVariety:'综艺',
+    watchSlotTag:'帮你选今晚看什么',
+    watchDescInit:'不知道看什么？点「帮我选」，今晚就这么定了。',
+    watchVerdictInit:'别刷了，选一个看就对了。',
+    qWatchMovie:'🎬 来部电影', qWatchTV:'📺 好剧追起来', qWatchAnime:'🎌 看部动漫',
+    watchNopeEmoji:'😵', watchNopeName:'不看就算了！', watchNopeTag:'选择困难症认证',
+    watchNopeDesc:'给你那么多选项都不满意，那今晚就盯着天花板发呆吧。',
+    watchNopeVerdict:'不看就不看，省点眼睛，挺好的。',
+    // 听什么
+    listenTitle:'听什么', listenCardSub:'歌单帮你选，戴上就听',
+    listenPageTitle:'🎵 听什么', listenPageSub:'今天就听这个',
+    listenCatPop:'流行', listenCatHealing:'治愈', listenCatEnglish:'英文',
+    listenCatLight:'轻音乐', listenCatRock:'摇滚',
+    listenSlotTag:'帮你选今天的歌单',
+    listenDescInit:'不知道听什么？点「帮我选」，今天就听这个。',
+    listenVerdictInit:'别纠结，戴上耳机开听就对了。',
+    qListenPop:'🌟 来首流行', qListenHealing:'🌿 治愈一下', qListenLight:'🎹 轻音乐',
+    listenNopeEmoji:'😵', listenNopeName:'不听就算了！', listenNopeTag:'选歌困难症认证',
+    listenNopeDesc:'给你这么多选项都不满意，那今晚就坐在安静里发呆吧。',
+    listenNopeVerdict:'不听就不听，省点耳朵，挺好的。',
+  },
+  en: {
+    appName:'Decide', appSub:'Let fate choose ✨', logoChar:'D', langTitle:'Select Language',
+    homeH1:"What's the plan today?", homeSub:"Stop overthinking — let Decide help you 🌿",
+    eatTitle:'What to Eat', eatCardSub:"Pick today's meal for you",
+    playTitle:'What to Do', playCardSub:'Random activity, just for you',
+    vsTitle:'Pick One', vsCardSub:"Can't decide? I'll settle it",
+    luckTitle:"Today's Luck", luckCardSub:'Shake and see your day',
+    homeTip:"Most things in life don't need that much thought. One tap — <strong>let destiny decide.</strong>",
+    // eat page
+    eatPageTitle:'🍜 What to Eat', eatPageSub:'Just eat this today',
+    filterAll:'All', catChinese:'Chinese', catJKorean:'J/Korean', catBBQ:'BBQ',
+    catNoodle:'Noodles', catSnack:'Snacks', catLight:'Light', catWestern:'Western', catSweet:'Sweets',
+    slotInit:'Tap the button', eatSlotTag:'Fate decides for you',
+    eatDescInit:"Can't decide what to eat? Hit the button and I'll pick for you.",
+    eatVerdictInit:"Stop thinking, just eat.", spinBtn:'Pick for me 🎲',
+    qEatSpicy:'🌶️ Something spicy', qEatLight:'🥗 Keep it light', qEatSweet:'🍰 I want sweets', qRespin:'🔄 Try again',
+    // play page
+    playPageTitle:'🎡 What to Do', playPageSub:'No boring weekends',
+    catOutdoor:'Outdoor', catIndoor:'Indoor', catArts:'Arts',
+    catSport:'Sports', catSocial:'Social', catSolo:'Solo', catFamily:'Family',
+    playSlotTag:'Your weekend sorted',
+    playDescInit:"No idea what to do? Let me pick something fun for you.",
+    playVerdictInit:"Just go out — stop wasting time at home.",
+    qPlayOut:'🌳 Outside', qPlayIn:'🏠 Stay inside', qPlaySolo:'🙋 Just me',
+    // vs page
+    vsPageTitle:'⚡ Pick One', vsPageSub:"I'll decide for you",
+    vsLabel:'Enter your two choices and I\'ll pick one',
+    optALabel:'Option A', optBLabel:'Option B',
+    optAPlaceholder:'e.g. Stay at current job', optBPlaceholder:'e.g. Switch to a new company',
+    vsBtn:'Decide for me 🎯', presetLabel:'Classic dilemmas',
+    preset1:'Stay vs Go home', preset2:'Apologize vs Wait', preset3:'Grad school vs Work',
+    preset4:'Confess vs Stay silent', preset5:'New phone vs Keep old', preset6:'Go out vs Stay in',
+    vsPrefix:'Go with ',
+    vsTips:['Both options are fine — just pick one and move forward.','What was your gut feeling? That\'s your answer.','Neither choice is wrong — action beats hesitation.'],
+    // luck page
+    luckPageTitle:"🔮 Today's Luck", luckPageSub:'Just for fun',
+    luckBtn:'🔮 Shake your luck',
+    luckColor:'🎨 Lucky color', luckNum:'🔢 Lucky number', luckDo:'✅ Do today', luckDont:'🚫 Avoid today',
+    luckColors:['Red','Orange','Yellow','Green','Blue','Purple','Pink','White','Gold'],
+    luckDos:['Take initiative','Get some rest','Call an old friend','Try something new','Sleep early','Go for a walk','Eat well','Express your feelings','Tidy up'],
+    luckDonts:['Overthinking','Staying up late','Impulse buying','Arguing','Big decisions','Procrastinating','Too much scrolling'],
+    luckLabels:['Amazing day — go for it!','Pretty good luck today','A normal, steady day','Some bumps ahead, stay alert','A good day to take it slow'],
+    luckTipPrefix:'Decide says: ',
+    luckTips:["Don't take horoscopes too seriously — make today count.",'Mindset matters more than luck — don\'t let numbers affect you.','No matter your luck, eating and sleeping well is what really matters.'],
+    scoreUnit:'pts',
+    pleadBtn:'🥺 Please just one more pick',
+    // navbar
+    navHome:'Home', navEat:'Eat', navPlay:'Do', navVs:'Pick', navLuck:'Luck', navWatch:'Watch', navListen:'Listen',
+    presetValues:[['Stay in the city','Go back home'],['Apologize first','Wait it out'],['Grad school','Start working'],['Confess feelings','Stay silent'],['Buy new phone','Keep old one'],['Go out','Stay home']],
+    eatNopeEmoji:'😤', eatNopeName:"Just don't eat!", eatNopeTag:'Picky eater certified',
+    eatNopeDesc:"So many options and none of them work for you? Fine. Starvation is also a choice.",
+    eatNopeVerdict:"Skip the meal. Save money. Maybe lose weight. Win-win.",
+    playNopeEmoji:'🛋️', playNopeName:'Just stay home!', playNopeTag:'Professional couch potato',
+    playNopeDesc:"Every single option was too much effort? Alright. The couch has been waiting for you.",
+    playNopeVerdict:"Nowhere to go. Nothing to do. Sounds like a perfect day, honestly.",
+    // Watch
+    watchTitle:'What to Watch', watchCardSub:'Movies, shows, anime',
+    watchPageTitle:'🎬 What to Watch', watchPageSub:"Tonight's pick",
+    watchCatMovie:'Movies', watchCatTV:'TV Shows', watchCatAnime:'Anime', watchCatVariety:'Variety',
+    watchSlotTag:"Pick tonight's watch",
+    watchDescInit:"Can't decide? Hit the button.",
+    watchVerdictInit:'Stop scrolling, just pick one.',
+    qWatchMovie:'🎬 A movie', qWatchTV:'📺 A show', qWatchAnime:'🎌 Anime',
+    watchNopeEmoji:'😵', watchNopeName:"Just stop watching!", watchNopeTag:'Indecisive viewer certified',
+    watchNopeDesc:"So many options and you still can't pick? Stare at the ceiling tonight. It's also content.",
+    watchNopeVerdict:"No watch, no problem. Your eyes needed a break anyway.",
+    // Listen
+    listenTitle:'What to Listen', listenCardSub:'Playlist picked for you',
+    listenPageTitle:'🎵 What to Listen', listenPageSub:"Today's soundtrack",
+    listenCatPop:'Pop', listenCatHealing:'Healing', listenCatEnglish:'English',
+    listenCatLight:'Instrumental', listenCatRock:'Rock',
+    listenSlotTag:"Pick today's playlist",
+    listenDescInit:"Can't decide? Let me pick.",
+    listenVerdictInit:'Put on your headphones and play.',
+    qListenPop:'🌟 Pop hits', qListenHealing:'🌿 Healing', qListenLight:'🎹 Instrumental',
+    listenNopeEmoji:'😵', listenNopeName:"Just listen to silence!", listenNopeTag:'Picky listener certified',
+    listenNopeDesc:"Every playlist rejected? Fine. Silence is also a vibe.",
+    listenNopeVerdict:"No music, no problem. Your ears needed a rest anyway.",
+  },
+  ja: {
+    appName:'ランダム', appSub:'運命に任せよう ✨', logoChar:'ら', langTitle:'言語を選択',
+    homeH1:'今日、何しよう？', homeSub:'悩まず、ランダムに決めよう 🌿',
+    eatTitle:'何を食べる', eatCardSub:'今日の食事を決めてあげる',
+    playTitle:'どこで遊ぶ', playCardSub:'ランダムな遊び方を提案',
+    vsTitle:'どちらか選ぶ', vsCardSub:'迷ったら任せて',
+    luckTitle:'今日の運勢', luckCardSub:'振って今日を占う',
+    homeTip:'人生、あれこれ考えなくていい。タップひとつで、<strong>運命が決めてくれる。</strong>',
+    // eat page
+    eatPageTitle:'🍜 何を食べる', eatPageSub:'今日はこれを食べよう',
+    filterAll:'全て', catChinese:'中華', catJKorean:'和韓', catBBQ:'焼き肉',
+    catNoodle:'麺類', catSnack:'軽食', catLight:'あっさり', catWestern:'洋食', catSweet:'スイーツ',
+    slotInit:'ボタンをタップ', eatSlotTag:'運命が決めてくれる',
+    eatDescInit:'何を食べるか迷ったら「選んで」を押してね。',
+    eatVerdictInit:'考えすぎず、食べよう。', spinBtn:'選んで 🎲',
+    qEatSpicy:'🌶️ 辛いもの', qEatLight:'🥗 あっさり', qEatSweet:'🍰 甘いもの', qRespin:'🔄 もう一回',
+    // play page
+    playPageTitle:'🎡 どこで遊ぶ', playPageSub:'週末退屈しない',
+    catOutdoor:'アウトドア', catIndoor:'インドア', catArts:'アート',
+    catSport:'スポーツ', catSocial:'社交', catSolo:'一人で', catFamily:'家族',
+    playSlotTag:'週末のプランを決めよう',
+    playDescInit:'どこへ行くか分からない？ランダムに楽しいことを選んであげる。',
+    playVerdictInit:'外に出よう、家でぼーっとしないで。',
+    qPlayOut:'🌳 外に出たい', qPlayIn:'🏠 室内がいい', qPlaySolo:'🙋 一人で',
+    // vs page
+    vsPageTitle:'⚡ どちらか選ぶ', vsPageSub:'迷ったら任せて',
+    vsLabel:'二つの選択肢を入力して、決めてもらおう',
+    optALabel:'選択肢 A', optBLabel:'選択肢 B',
+    optAPlaceholder:'例：今の仕事を続ける', optBPlaceholder:'例：転職する',
+    vsBtn:'決めて 🎯', presetLabel:'よくある迷いシーン',
+    preset1:'都市に残る vs 地元へ', preset2:'謝る vs 待つ', preset3:'大学院 vs 就職',
+    preset4:'告白する vs 片想い', preset5:'新しい機種 vs そのまま', preset6:'外出 vs 家でゴロゴロ',
+    vsPrefix:'',
+    vsTips:['どちらも悪くない — とにかく一つ選んで前に進もう。','直感はどっち？それが答えだ。','どちらも間違いじゃない — 悩むより行動しよう。'],
+    // luck page
+    luckPageTitle:'🔮 今日の運勢', luckPageSub:'気軽に見てみよう',
+    luckBtn:'🔮 運勢を占う',
+    luckColor:'🎨 ラッキーカラー', luckNum:'🔢 ラッキーナンバー', luckDo:'✅ 今日すること', luckDont:'🚫 今日避けること',
+    luckColors:['赤','橙','黄','緑','青','紫','ピンク','白','金'],
+    luckDos:['積極的に行動','しっかり休む','旧友に連絡','新しいことを試す','早く寝る','散歩に出る','ちゃんと食べる','気持ちを伝える','部屋を片付ける'],
+    luckDonts:['小事で悩む','夜更かし','衝動買い','言い争い','重大な決断','先延ばし','スマホの見過ぎ'],
+    luckLabels:['絶好調！どんどんいこう','まずまずの運気、動いてみて','普通の一日、落ち着いて','少し波乱あり、注意して','のんびりする日がよさそう'],
+    luckTipPrefix:'ランダムより：',
+    luckTips:['運勢を真剣に受け止めすぎず、今日を大切に。','数字より気持ちが大事。','運気関係なく、食べて寝るのが一番。'],
+    scoreUnit:'点',
+    pleadBtn:'🥺 もう一回だけお願い',
+    // navbar
+    navHome:'ホーム', navEat:'食べ物', navPlay:'遊び', navVs:'選択', navLuck:'運勢', navWatch:'見る', navListen:'聴く',
+    presetValues:[['都市に残る','地元へ帰る'],['先に謝る','待つ'],['大学院へ進む','就職する'],['告白する','片想いのまま'],['新機種に変える','そのまま使う'],['外出する','家でゴロゴロ']],
+    eatNopeEmoji:'😤', eatNopeName:'もう食べるな！', eatNopeTag:'偏食家認定',
+    eatNopeDesc:'こんなに選択肢があるのに全部嫌とは。じゃあ食べなくていい、ダイエットになるし。',
+    eatNopeVerdict:'食べないのも立派な選択。お財布にも優しい。',
+    playNopeEmoji:'🛋️', playNopeName:'もう遊ぶな！', playNopeTag:'ひきこもり認定',
+    playNopeDesc:'全部の遊び方が気に入らないなら、もう家にいればいい。ソファが待ってるよ。',
+    playNopeVerdict:'家でゴロゴロ、これが一番楽しいんでしょ。',
+    // 見る
+    watchTitle:'何を見る', watchCardSub:'映画・ドラマ・アニメ',
+    watchPageTitle:'🎬 何を見る', watchPageSub:'今夜はこれ',
+    watchCatMovie:'映画', watchCatTV:'ドラマ', watchCatAnime:'アニメ', watchCatVariety:'バラエティ',
+    watchSlotTag:'今夜の視聴を決める',
+    watchDescInit:'迷ったら「選んで」を押してね。',
+    watchVerdictInit:'スクロールやめて、一つ選ぼう。',
+    qWatchMovie:'🎬 映画', qWatchTV:'📺 ドラマ', qWatchAnime:'🎌 アニメ',
+    watchNopeEmoji:'😵', watchNopeName:'もう見なくていい！', watchNopeTag:'選択困難症認定',
+    watchNopeDesc:'こんなに選択肢があるのに全部嫌とは。今夜は天井でも眺めてて。',
+    watchNopeVerdict:'見ないのも立派な選択。目を休める良い機会だよ。',
+    // 聴く
+    listenTitle:'何を聴く', listenCardSub:'プレイリストを選ぶ',
+    listenPageTitle:'🎵 何を聴く', listenPageSub:'今日はこれ',
+    listenCatPop:'ポップ', listenCatHealing:'癒し', listenCatEnglish:'洋楽',
+    listenCatLight:'インスト', listenCatRock:'ロック',
+    listenSlotTag:'今日のプレイリスト',
+    listenDescInit:'迷ったら「選んで」を押してね。',
+    listenVerdictInit:'イヤホンつけて聴こう。',
+    qListenPop:'🌟 ポップ', qListenHealing:'🌿 癒し', qListenLight:'🎹 インスト',
+    listenNopeEmoji:'😵', listenNopeName:'もう聴かなくていい！', listenNopeTag:'選曲困難症認定',
+    listenNopeDesc:'こんなに選択肢があるのに全部嫌とは。今夜は静寂を楽しんで。',
+    listenNopeVerdict:'聴かないのも立派な選択。耳を休める良い機会だよ。',
+  },
+  ko: {
+    appName:'랜덤', appSub:'운명에 맡겨봐 ✨', logoChar:'랜', langTitle:'언어 선택',
+    homeH1:'오늘, 뭐 할까?', homeSub:'고민 그만, 랜덤에게 맡겨봐 🌿',
+    eatTitle:'뭐 먹을까', eatCardSub:'오늘 한 끼를 골라줄게',
+    playTitle:'어디서 놀까', playCardSub:'랜덤 놀거리 추천',
+    vsTitle:'둘 중 하나', vsCardSub:'고민? 내가 결정해줄게',
+    luckTitle:'오늘의 운세', luckCardSub:'흔들어서 오늘을 봐',
+    homeTip:'인생에서 많은 것을 깊이 생각할 필요 없어. 탭 한 번으로 — <strong>운명이 결정해줄 거야.</strong>',
+    // eat page
+    eatPageTitle:'🍜 뭐 먹을까', eatPageSub:'오늘은 이걸 먹자',
+    filterAll:'전체', catChinese:'중식', catJKorean:'일·한식', catBBQ:'구이',
+    catNoodle:'면류', catSnack:'분식', catLight:'담백한', catWestern:'양식', catSweet:'디저트',
+    slotInit:'아래 버튼을 눌러봐', eatSlotTag:'운명이 결정해줄게',
+    eatDescInit:'뭐 먹을지 고민이면 「골라줘」를 눌러봐.',
+    eatVerdictInit:'고민 그만, 그냥 먹어.', spinBtn:'골라줘 🎲',
+    qEatSpicy:'🌶️ 매운 거', qEatLight:'🥗 담백하게', qEatSweet:'🍰 달콤한 거', qRespin:'🔄 다시',
+    // play page
+    playPageTitle:'🎡 어디서 놀까', playPageSub:'주말을 알차게',
+    catOutdoor:'야외', catIndoor:'실내', catArts:'문화',
+    catSport:'운동', catSocial:'사교', catSolo:'혼자', catFamily:'가족',
+    playSlotTag:'주말 계획 정해줄게',
+    playDescInit:'어디서 놀지 모르겠어? 내가 랜덤으로 재밌는 걸 골라줄게.',
+    playVerdictInit:'나가자, 집에만 있지 말고.',
+    qPlayOut:'🌳 밖에 나가고 싶어', qPlayIn:'🏠 실내가 좋아', qPlaySolo:'🙋 혼자야',
+    // vs page
+    vsPageTitle:'⚡ 둘 중 하나', vsPageSub:'고민이면 나한테 맡겨',
+    vsLabel:'두 가지 선택지를 입력하면 내가 정해줄게',
+    optALabel:'선택지 A', optBLabel:'선택지 B',
+    optAPlaceholder:'예: 지금 직장에 남기', optBPlaceholder:'예: 이직하기',
+    vsBtn:'결정해줘 🎯', presetLabel:'흔한 고민 상황',
+    preset1:'도시 vs 고향', preset2:'사과 vs 기다림', preset3:'대학원 vs 취업',
+    preset4:'고백 vs 짝사랑', preset5:'새 폰 vs 그냥 쓰기', preset6:'외출 vs 집콕',
+    vsPrefix:'',
+    vsTips:['둘 다 괜찮아 — 그냥 하나 골라서 앞으로 가봐.','첫 번째 느낌이 뭐야? 그게 답이야.','어느 것도 틀리지 않아 — 고민보다 행동이 중요해.'],
+    // luck page
+    luckPageTitle:'🔮 오늘의 운세', luckPageSub:'가볍게 봐봐',
+    luckBtn:'🔮 오늘 운세 흔들기',
+    luckColor:'🎨 행운의 색', luckNum:'🔢 행운의 숫자', luckDo:'✅ 오늘 할 일', luckDont:'🚫 오늘 피할 것',
+    luckColors:['빨강','주황','노랑','초록','파랑','보라','분홍','흰색','금색'],
+    luckDos:['적극적으로 행동','푹 쉬기','오랜 친구에게 연락','새로운 것 시도','일찍 자기','산책 나가기','잘 먹기','마음 표현하기','방 정리하기'],
+    luckDonts:['소소한 것에 고민','야식','충동 구매','말다툼','중요한 결정','미루기','핸드폰 과사용'],
+    luckLabels:['완전 좋은 날! 마음껏 해봐','운이 좋아, 행동해봐','평범한 하루, 차분하게','약간의 굴곡이 있어, 주의해','오늘은 여유롭게 보내봐'],
+    luckTipPrefix:'랜덤 한마디: ',
+    luckTips:['운세를 너무 믿지 말고, 오늘을 잘 보내는 게 중요해.','운이 어떻든 마음가짐이 더 중요해.','운세와 관계없이 잘 먹고 잘 자는 게 최고야.'],
+    scoreUnit:'점',
+    pleadBtn:'🥺 제발 한 번만 더 골라줘',
+    // navbar
+    navHome:'홈', navEat:'먹기', navPlay:'놀기', navVs:'선택', navLuck:'운세', navWatch:'보기', navListen:'듣기',
+    presetValues:[['도시에 남기','고향으로 돌아가기'],['먼저 사과하기','기다리기'],['대학원 진학','취업하기'],['고백하기','짝사랑 계속'],['새 폰 사기','그냥 쓰기'],['나가서 놀기','집에 있기']],
+    eatNopeEmoji:'😤', eatNopeName:'그냥 굶어!', eatNopeTag:'편식왕 인증',
+    eatNopeDesc:'이렇게 많은 선택지가 다 별로라고? 그럼 굶어. 다이어트도 되고 좋잖아.',
+    eatNopeVerdict:'안 먹는 것도 선택이야. 지갑도 고마워할 거야.',
+    playNopeEmoji:'🛋️', playNopeName:'그냥 집에 있어!', playNopeTag:'집순이/집돌이 인증',
+    playNopeDesc:'이 많은 놀거리가 다 싫다면 그냥 집에 있어. 소파가 기다리고 있잖아.',
+    playNopeVerdict:'집이 최고야. 어디도 가지 마. 그게 맞아.',
+    // 보기
+    watchTitle:'뭐 볼까', watchCardSub:'영화·드라마·애니',
+    watchPageTitle:'🎬 뭐 볼까', watchPageSub:'오늘 밤은 이거',
+    watchCatMovie:'영화', watchCatTV:'드라마', watchCatAnime:'애니', watchCatVariety:'예능',
+    watchSlotTag:'오늘 밤 볼 거 정하기',
+    watchDescInit:'고민되면 「골라줘」 눌러봐.',
+    watchVerdictInit:'스크롤 그만, 하나 골라.',
+    qWatchMovie:'🎬 영화', qWatchTV:'📺 드라마', qWatchAnime:'🎌 애니',
+    watchNopeEmoji:'😵', watchNopeName:'그냥 안 봐!', watchNopeTag:'선택 장애 인증',
+    watchNopeDesc:'이렇게 많은 선택지가 다 별로라고? 그럼 오늘 밤 천장이나 봐.',
+    watchNopeVerdict:'안 보면 어때. 눈도 쉬어야지, 잘 됐다.',
+    // 듣기
+    listenTitle:'뭐 들을까', listenCardSub:'플레이리스트 골라줄게',
+    listenPageTitle:'🎵 뭐 들을까', listenPageSub:'오늘은 이거',
+    listenCatPop:'팝', listenCatHealing:'힐링', listenCatEnglish:'팝송',
+    listenCatLight:'경음악', listenCatRock:'록',
+    listenSlotTag:'오늘의 플레이리스트',
+    listenDescInit:'고민되면 「골라줘」 눌러봐.',
+    listenVerdictInit:'이어폰 끼고 들어.',
+    qListenPop:'🌟 팝', qListenHealing:'🌿 힐링', qListenLight:'🎹 경음악',
+    listenNopeEmoji:'😵', listenNopeName:'그냥 안 들어!', listenNopeTag:'선곡 장애 인증',
+    listenNopeDesc:'이렇게 많은 플레이리스트가 다 별로라고? 그럼 오늘은 침묵이나 들어.',
+    listenNopeVerdict:'안 들으면 어때. 귀도 쉬어야지, 잘 됐다.',
+  }
+};
+
+let currentLang = 'zh';
+
+function applyLang(lang) {
+  const t = i18n[lang];
+  if (!t) return;
+  currentLang = lang;
+
+  // Update html lang attribute
+  document.documentElement.lang = {zh:'zh-CN',en:'en',ja:'ja',ko:'ko'}[lang];
+
+  // All data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    if (t[key] !== undefined) el.innerHTML = t[key];
+  });
+
+  // Placeholders
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.dataset.i18nPlaceholder;
+    if (t[key] !== undefined) el.placeholder = t[key];
+  });
+
+  // Reset slot init text
+  const eatSlot = document.getElementById('eatSlot');
+  const playSlot = document.getElementById('playSlot');
+  if (eatSlot && eatSlot.children.length === 1) {
+    eatSlot.innerHTML = `<div class="slot-item"><div class="s-emoji">🎲</div><div class="s-name">${t.slotInit}</div><div class="s-tag">${t.eatSlotTag}</div></div>`;
+  }
+  if (playSlot && playSlot.children.length === 1) {
+    playSlot.innerHTML = `<div class="slot-item"><div class="s-emoji">🎲</div><div class="s-name">${t.slotInit}</div><div class="s-tag">${t.playSlotTag}</div></div>`;
+  }
+
+  // Update active lang item highlight
+  document.querySelectorAll('.lang-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.lang === lang);
+  });
+}
+
+function openLangDrawer() {
+  document.getElementById('langOverlay').classList.add('open');
+}
+function closeLangDrawer(e) {
+  if (e.target === document.getElementById('langOverlay')) {
+    document.getElementById('langOverlay').classList.remove('open');
+  }
+}
+function setLang(lang) {
+  applyLang(lang);
+  setTimeout(() => document.getElementById('langOverlay').classList.remove('open'), 260);
+}
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+</script>
+</body>
+</html>
